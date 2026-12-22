@@ -1,0 +1,2098 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LocaFácil — Gestão de Locadora</title>
+<style>
+  :root {
+    --bg: #f2f4f8;
+    --card: #ffffff;
+    --text: #1e2430;
+    --muted: #6b7280;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --green: #16a34a;
+    --green-bg: #dcfce7;
+    --blue: #2563eb;
+    --blue-bg: #dbeafe;
+    --yellow: #ca8a04;
+    --yellow-bg: #fef9c3;
+    --orange: #c2410c;
+    --orange-bg: #ffedd5;
+    --red: #dc2626;
+    --red-bg: #fee2e2;
+    --gray-bg: #e5e7eb;
+    --radius: 14px;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 95px;
+  }
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 16px;
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: 700;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: var(--shadow);
+  }
+  header .hdr-btn {
+    position: absolute;
+    right: 12px; top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255,255,255,.18);
+    border: none;
+    color: #fff;
+    font-size: 1.15rem;
+    width: 40px; height: 40px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  header .hdr-btn:active { background: rgba(255,255,255,.32); }
+  main { max-width: 900px; margin: 0 auto; padding: 16px; }
+
+  /* Bottom nav */
+  nav.bottom {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--card);
+    display: flex;
+    box-shadow: 0 -2px 10px rgba(0,0,0,.1);
+    z-index: 20;
+  }
+  nav.bottom button {
+    flex: 1;
+    border: none;
+    background: none;
+    padding: 12px 2px 14px;
+    font-size: .72rem;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-weight: 600;
+    position: relative;
+  }
+  nav.bottom button .icon { font-size: 1.35rem; }
+  nav.bottom button.active { color: var(--primary); }
+  nav.bottom button .chip {
+    position: absolute;
+    top: 6px; right: calc(50% - 26px);
+    background: var(--red);
+    color: #fff;
+    border-radius: 999px;
+    font-size: .62rem;
+    font-weight: 800;
+    padding: 1px 6px;
+  }
+
+  /* Mini-cards compactos (sempre 4 em linha) */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .stats.mini { grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+  @media (min-width: 700px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+  .stat {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .stat .num { font-size: 1.9rem; font-weight: 800; }
+  .stat .num.small { font-size: 1.15rem; line-height: 1.9rem; }
+  .stat .lbl { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+  .stats.mini .stat { padding: 10px 4px; }
+  .stats.mini .num { font-size: 1.4rem; }
+  .stats.mini .lbl { font-size: .68rem; }
+  .stat.green .num { color: var(--green); }
+  .stat.blue .num { color: var(--blue); }
+  .stat.red .num { color: var(--red); }
+  .stat.yellow .num { color: var(--orange); }
+
+  /* Card financeiro (Finanças) */
+  .fin-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .fin-main { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .fin-main .lbl { font-size: .8rem; color: var(--muted); font-weight: 600; }
+  .fin-main .big { font-size: 2rem; font-weight: 800; }
+  .fin-main .big.pos { color: var(--green); }
+  .fin-main .big.neg { color: var(--red); }
+  .fin-sub { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .fin-sub > div { background: var(--bg); border-radius: 10px; padding: 8px 6px; text-align: center; }
+  .fin-sub span { display: block; font-size: .72rem; color: var(--muted); font-weight: 600; }
+  .fin-sub b { font-size: .95rem; }
+
+  /* Bloco — Atenção hoje */
+  #blocoAtencao { border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px; }
+  #blocoAtencao.warn { background: var(--yellow-bg); }
+  #blocoAtencao.danger { background: var(--red-bg); }
+  #blocoAtencao h3 { font-size: .95rem; margin-bottom: 4px; }
+  .at-item {
+    padding: 9px 11px;
+    border-radius: 8px;
+    background: rgba(255,255,255,.7);
+    margin-top: 6px;
+    font-size: .85rem;
+    cursor: pointer;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .at-item:active { transform: scale(.99); }
+
+  /* Lista de cards genérica */
+  .car-list { display: flex; flex-direction: column; gap: 10px; }
+  .car-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 14px;
+    cursor: pointer;
+    border-left: 6px solid var(--gray-bg);
+  }
+  .car-card:active { transform: scale(.99); }
+  .car-card .cc-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .car-card.st-disponivel { border-left-color: var(--green); }
+  .car-card.st-alugado    { border-left-color: var(--blue); }
+  .car-card.st-atrasado   { border-left-color: var(--red); background: #fff5f5; }
+  .car-card.st-manutencao { border-left-color: var(--red); }
+  .car-card.st-limpeza    { border-left-color: #f59e0b; }
+  .car-card.st-atencao    { border-left-color: #eab308; }
+  .car-card.st-ok         { border-left-color: var(--green); }
+  .car-card.st-bloqueado  { border-left-color: var(--red); background: #fff5f5; }
+  .car-info { min-width: 0; }
+  .car-info .name { font-weight: 700; font-size: 1rem; }
+  .car-info .plate { color: var(--muted); font-size: .85rem; }
+  .car-info .sub { font-size: .82rem; margin-top: 4px; }
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge.green  { background: var(--green-bg); color: var(--green); }
+  .badge.blue   { background: var(--blue-bg); color: var(--blue); }
+  .badge.yellow { background: var(--yellow-bg); color: var(--yellow); }
+  .badge.orange { background: var(--orange-bg); color: var(--orange); }
+  .badge.red    { background: var(--red-bg); color: var(--red); }
+  .badge.gray   { background: var(--gray-bg); color: var(--muted); }
+  .badge-stack { display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
+  .fin-line { font-size: .78rem; margin-top: 6px; color: var(--muted); }
+  .wa-link { text-decoration: none; font-size: 1rem; }
+
+  /* Alertas */
+  .alert {
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: .85rem;
+    font-weight: 600;
+    margin: 8px 0;
+  }
+  .alert.warn { background: var(--yellow-bg); color: #854d0e; }
+  .alert.danger { background: var(--red-bg); color: #991b1b; }
+  .alert.info { background: var(--blue-bg); color: #1e40af; }
+
+  /* Botões */
+  .btn {
+    border: none;
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 52px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+  .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+  .btn-primary:active { background: var(--primary-dark); }
+  .btn-green { background: var(--green); color: #fff; width: 100%; }
+  .btn-red { background: var(--red); color: #fff; width: 100%; }
+  .btn-outline { background: var(--card); color: var(--primary); border: 2px solid var(--primary); width: 100%; }
+  .btn-sm { padding: 10px 14px; font-size: .9rem; min-height: 44px; }
+  .btn-block + .btn-block { margin-top: 10px; }
+  .quick-actions { display: flex; gap: 10px; margin-bottom: 14px; }
+  .quick-actions .btn { flex: 1; }
+  .btn-pair { display: flex; gap: 8px; margin-top: 10px; }
+  .btn-pair .btn { flex: 1; min-height: 44px; font-size: .85rem; padding: 10px; }
+
+  /* Filtros rápidos */
+  .filters { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .fbtn {
+    border: 1.5px solid #d1d5db;
+    background: var(--card);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: .85rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    min-height: 38px;
+  }
+  .fbtn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  /* Formulários */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  label { display: block; font-size: .85rem; font-weight: 600; margin: 12px 0 4px; }
+  input, select, textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 10px;
+    font-size: 1rem;
+    background: #fff;
+    font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+  input:disabled { background: var(--gray-bg); color: var(--muted); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hint { font-size: .78rem; color: var(--muted); margin-top: 3px; }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .check {
+    display: flex; align-items: center; gap: 8px;
+    border: 1.5px solid #d1d5db; border-radius: 10px;
+    padding: 11px 12px; font-size: .92rem; font-weight: 600; cursor: pointer;
+    margin: 0;
+  }
+  .check input { width: 20px; height: 20px; accent-color: var(--primary); }
+
+  /* Resumo financeiro do carro */
+  .fin-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8px; margin-top: 8px;
+  }
+  .fin-item {
+    border: 1px solid #e5e7eb; border-radius: 10px;
+    padding: 8px 10px; font-size: .82rem;
+  }
+  .fin-item .v { font-size: 1rem; font-weight: 800; }
+  .fin-item .t { color: var(--muted); }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.45);
+    display: flex; align-items: flex-end; justify-content: center;
+    z-index: 50;
+  }
+  @media (min-width: 700px) { .modal-bg { align-items: center; } }
+  .modal {
+    background: var(--card);
+    border-radius: var(--radius) var(--radius) 0 0;
+    width: 100%;
+    max-width: 560px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 18px;
+  }
+  @media (min-width: 700px) { .modal { border-radius: var(--radius); } }
+  .modal h3 { margin-bottom: 6px; }
+  .modal-close {
+    float: right;
+    border: none; background: var(--gray-bg);
+    border-radius: 999px; width: 34px; height: 34px;
+    font-size: 1.1rem; cursor: pointer;
+  }
+  .divider { border: none; border-top: 1px solid #e5e7eb; margin: 14px 0; }
+
+  /* Itens de histórico/lista */
+  .hist-item {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: .88rem;
+  }
+  .hist-item b { display: block; margin-bottom: 2px; }
+  .hist-item .muted { color: var(--muted); }
+  .del-link { color: var(--red); font-size: .78rem; cursor: pointer; float: right; font-weight: 700; }
+
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 40px 10px;
+    font-size: .95rem;
+  }
+  .empty .icon { font-size: 2.5rem; display: block; margin-bottom: 8px; }
+
+  .toast {
+    position: fixed;
+    bottom: 85px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--text);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 999px;
+    font-size: .9rem;
+    z-index: 100;
+    box-shadow: var(--shadow);
+    animation: fadeIn .2s;
+    max-width: 92vw;
+    text-align: center;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .search {
+    width: 100%;
+    padding: 13px;
+    border: 1.5px solid #d1d5db;
+    border-radius: var(--radius);
+    font-size: 1rem;
+    margin-bottom: 14px;
+    background: var(--card);
+  }
+
+  /* Frota em 2 colunas no desktop */
+  @media (min-width: 700px) {
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+    .grid2 .empty { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  🚗 LocaFácil
+  <button class="hdr-btn" title="Configurações" onclick="abrirConfig()">⚙️</button>
+</header>
+
+<main>
+  <!-- ===== INÍCIO ===== -->
+  <section id="page-inicio" class="page active">
+    <div class="quick-actions">
+      <button class="btn btn-primary" onclick="abrirAluguel()">➕ Dar saída</button>
+      <button class="btn btn-outline" onclick="abrirRetorno()">↩ Dar retorno</button>
+    </div>
+
+    <div class="stats mini">
+      <div class="stat"><div class="num" id="stTotal">0</div><div class="lbl">Frota</div></div>
+      <div class="stat blue"><div class="num" id="stAlugados">0</div><div class="lbl">Alugados</div></div>
+      <div class="stat green"><div class="num" id="stDisp">0</div><div class="lbl">Disponíveis</div></div>
+      <div class="stat yellow"><div class="num" id="stAlertas">0</div><div class="lbl">Alertas</div></div>
+    </div>
+
+    <div id="blocoAtencao" style="display:none"></div>
+
+    <h2>🔑 Alugados agora (<span id="qtdAlugados">0</span>)</h2>
+    <div class="car-list" id="listaAlugados"></div>
+  </section>
+
+  <!-- ===== FINANÇAS ===== -->
+  <section id="page-fin" class="page">
+    <div class="fin-card">
+      <div class="fin-main">
+        <div>
+          <div class="lbl">Lucro líquido do mês</div>
+          <div class="big" id="fLucro">R$ 0,00</div>
+        </div>
+        <span class="badge gray" id="fMesRef"></span>
+      </div>
+      <div class="fin-sub">
+        <div><span>Faturamento</span><b id="fFat">R$ 0,00</b></div>
+        <div><span>Despesas</span><b id="fDesp">R$ 0,00</b></div>
+        <div><span>🔒 Caução retida</span><b id="fCaucao">R$ 0,00</b></div>
+      </div>
+    </div>
+
+    <div class="stats mini">
+      <div class="stat red" style="grid-column: 1 / -1;"><div class="num small" id="stTotalAberto">R$ 0,00</div><div class="lbl">Total em aberto (A receber)</div></div>
+    </div>
+    <input class="search" id="filtroReceber" placeholder="🔍 Filtrar por cliente ou carro..." oninput="renderReceber()">
+    <div class="car-list" id="listaReceber"></div>
+
+    <h2>📉 Despesas gerais da locadora</h2>
+    <div class="fin-card">
+      <div class="fin-main">
+        <div>
+          <div class="lbl">Despesas gerais do mês</div>
+          <div class="big" id="fDespGeral" style="font-size:1.4rem">R$ 0,00</div>
+        </div>
+        <button class="btn btn-outline btn-sm" style="width:auto" onclick="abrirDespesaGeral()">➕ Registrar</button>
+      </div>
+      <div id="listaDespGerais" style="margin-top:10px"></div>
+    </div>
+
+    <h2>🚗 Despesas por carro</h2>
+    <div class="fin-card">
+      <div id="listaDespCarros"></div>
+    </div>
+  </section>
+
+  <!-- ===== CARROS ===== -->
+  <section id="page-carros" class="page">
+    <div class="quick-actions">
+      <button class="btn btn-primary" onclick="abrirFormCarro()">➕ Cadastrar carro</button>
+    </div>
+    <div class="filters" id="filtrosCarros">
+      <button class="fbtn active" data-f="todos" onclick="setFiltroCar('todos')">Todos <span id="fcTodos"></span></button>
+      <button class="fbtn" data-f="disp" onclick="setFiltroCar('disp')">Disponíveis <span id="fcDisp"></span></button>
+      <button class="fbtn" data-f="alug" onclick="setFiltroCar('alug')">Alugados <span id="fcAlug"></span></button>
+      <button class="fbtn" data-f="oficina" onclick="setFiltroCar('oficina')">🧼 Limpeza/Oficina <span id="fcOficina"></span></button>
+      <button class="fbtn" data-f="alerta" onclick="setFiltroCar('alerta')">⚠️ Alertas <span id="fcAlerta"></span></button>
+    </div>
+    <input class="search" id="buscaCarros" placeholder="🔍 Buscar por modelo, marca ou placa..." oninput="renderAdmin()">
+    <div class="car-list grid2" id="listaAdmin"></div>
+  </section>
+
+  <!-- ===== CLIENTES ===== -->
+  <section id="page-clientes" class="page">
+    <div class="card">
+      <h3 id="formCliTitulo">➕ Adicionar cliente</h3>
+      <form id="formCliente" onsubmit="salvarCliente(event)">
+        <input type="hidden" id="cl_id">
+        <label>Nome *</label>
+        <input id="cl_nome" required placeholder="Ex: João da Silva">
+        <div class="row">
+          <div><label>Telefone/WhatsApp *</label><input id="cl_telefone" required inputmode="tel" placeholder="(62) 99999-9999"></div>
+          <div><label>CPF</label><input id="cl_cpf" inputmode="numeric" placeholder="000.000.000-00"></div>
+        </div>
+        <div class="row">
+          <div><label>Nº CNH</label><input id="cl_cnh" placeholder="00000000000"></div>
+          <div><label>Validade da CNH</label><input id="cl_cnhval" type="date"></div>
+        </div>
+        <label>Status *</label>
+        <select id="cl_status">
+          <option value="OK">✅ OK</option>
+          <option value="Atencao">⚠️ Atenção</option>
+          <option value="Bloqueado">🚫 Bloqueado</option>
+        </select>
+        <label>Observações</label>
+        <textarea id="cl_obs" rows="2" placeholder="Ex: sempre paga atrasado, prefere PIX..."></textarea>
+        <br><br>
+        <button type="submit" class="btn btn-primary btn-block">💾 Salvar cliente</button>
+        <button type="button" class="btn btn-outline btn-block" id="btnCancelarCli" style="display:none" onclick="cancelarEdicaoCliente()">Cancelar edição</button>
+      </form>
+    </div>
+    <h2>Clientes cadastrados</h2>
+    <input class="search" id="buscaCli" placeholder="🔍 Buscar por nome, telefone ou CPF..." oninput="renderClientes()">
+    <div class="car-list" id="listaClientes"></div>
+  </section>
+</main>
+
+<nav class="bottom">
+  <button id="nav-inicio" class="active" onclick="irPara('inicio')"><span class="icon">🏠</span>Início</button>
+  <button id="nav-fin" onclick="irPara('fin')"><span class="chip" id="chipFin" style="display:none">0</span><span class="icon">💰</span>Finanças</button>
+  <button id="nav-carros" onclick="irPara('carros')"><span class="icon">🚗</span>Carros</button>
+  <button id="nav-clientes" onclick="irPara('clientes')"><span class="icon">👥</span>Clientes</button>
+</nav>
+
+<!-- Modal genérico -->
+<div class="modal-bg" id="modalBg" style="display:none" onclick="if(event.target===this)fecharModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+// ===================== DADOS =====================
+const LS_KEY = 'lofacil_v1';
+let dados = migrar(carregar());
+
+function carregar() {
+  try {
+    const d = JSON.parse(localStorage.getItem(LS_KEY));
+    if (d && d.carros) return d;
+  } catch(e) {}
+  return { carros: [] };
+}
+function salvar() {
+  localStorage.setItem(LS_KEY, JSON.stringify(dados));
+}
+// Compatibilidade com dados/backup de versões anteriores
+function migrar(d) {
+  d.clientes = d.clientes || [];
+  d.despesasGerais = d.despesasGerais || [];
+  (d.carros || []).forEach(c => {
+    c.despesas = c.despesas || [];
+    c.historico = c.historico || [];
+    c.historicoTrocas = c.historicoTrocas || [];
+    c.multas = c.multas || [];
+    if (c.valorCompra == null) c.valorCompra = null;
+    // novo estado do carro: disponível | limpeza | oficina
+    if (!c.estadoCarro) c.estadoCarro = c.emManutencao ? 'oficina' : 'disponivel';
+    delete c.emManutencao;
+    (c.historico || []).forEach(h => {
+      h.saldoPendente = h.saldoPendente != null ? h.saldoPendente : Math.max(0, (h.valorTotal || 0) - ((h.pagamento && h.pagamento.valorPago) || 0));
+      if (h.caucao == null) h.caucao = 0;
+    });
+    if (c.aluguelAtivo && c.aluguelAtivo.caucao == null) c.aluguelAtivo.caucao = 0;
+  });
+  return d;
+}
+
+// ===================== UTIL =====================
+const $ = id => document.getElementById(id);
+const fmtR$ = v => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const fmtData = iso => { if (!iso) return '—'; const d = new Date(iso); return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}); };
+const fmtDataCurta = iso => iso ? new Date(iso).toLocaleDateString('pt-BR') : '—';
+const fmtNum = n => Number(n).toLocaleString('pt-BR');
+const nowLocalISO = () => {
+  const d = new Date();
+  d.setSeconds(0,0);
+  const off = d.getTimezoneOffset();
+  return new Date(d.getTime() - off*60000).toISOString().slice(0,16);
+};
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+// ===================== STATUS / MANUTENÇÃO =====================
+function kmRestantes(carro) {
+  return (Number(carro.kmUltimaTroca) + Number(carro.intervalo) - Number(carro.kmAtual));
+}
+function statusManutencao(carro) {
+  const r = kmRestantes(carro);
+  if (r <= 0) return 'vencido';
+  if (r <= 1000) return 'proximo';
+  return 'ok';
+}
+function diasAtraso(carro) {
+  if (!carro.aluguelAtivo) return 0;
+  const diff = Date.now() - new Date(carro.aluguelAtivo.previsaoRetorno).getTime();
+  return Math.floor(diff / 86400000);
+}
+function corStatus(carro) {
+  if (carro.aluguelAtivo) return diasAtraso(carro) > 0 ? 'atrasado' : 'alugado';
+  if (carro.estadoCarro === 'oficina') return 'manutencao';
+  if (carro.estadoCarro === 'limpeza') return 'limpeza';
+  const m = statusManutencao(carro);
+  if (m === 'vencido') return 'manutencao';
+  if (m === 'proximo') return 'atencao';
+  return 'disponivel';
+}
+const ROTULOS_ST = {
+  disponivel: ['green', 'Disponível'],
+  alugado: ['blue', 'Alugado'],
+  atrasado: ['red', '⏰ ATRASADO'],
+  atencao: ['yellow', 'Óleo próximo'],
+  manutencao: ['red', 'Oficina / Óleo'],
+  limpeza: ['orange', '🧼 Limpeza']
+};
+function prazoRetorno(carro) {
+  const prev = new Date(carro.aluguelAtivo.previsaoRetorno);
+  const ms = prev.getTime() - Date.now();
+  if (ms < 0) {
+    const dias = diasAtraso(carro);
+    return `<span style="color:var(--red);font-weight:700">⏰ Atrasado há ${dias} dia(s)</span>`;
+  }
+  const dias = Math.ceil(ms / 86400000);
+  if (dias <= 0) return `<span style="color:var(--orange);font-weight:700">⚠️ Vence hoje</span>`;
+  if (dias === 1) return `<span style="color:var(--orange);font-weight:700">⚠️ Vence amanhã</span>`;
+  return `<span style="color:var(--muted)">Faltam ${dias} dias</span>`;
+}
+
+// ===================== DOCUMENTOS =====================
+function diasParaDoc(carro) {
+  if (!carro.vencimentoDoc) return null;
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const v = new Date(carro.vencimentoDoc + 'T00:00:00');
+  return Math.round((v - hoje) / 86400000);
+}
+function badgeDoc(carro) {
+  const d = diasParaDoc(carro);
+  if (d === null) return '';
+  if (d < 0) return `<span class="badge red">📄 Vencido há ${-d}d</span>`;
+  if (d <= 30) return `<span class="badge yellow">📄 Vence em ${d}d</span>`;
+  return '';
+}
+function linhaDoc(carro) {
+  const d = diasParaDoc(carro);
+  if (d === null) return '';
+  let txt;
+  if (d < 0) txt = `<span style="color:var(--red);font-weight:700">📄 IPVA/Licenciamento VENCIDO (${fmtDataCurta(carro.vencimentoDoc)})</span>`;
+  else if (d <= 30) txt = `<span style="color:var(--yellow);font-weight:700">📄 IPVA/Licenciamento vence em ${d} dia(s) — ${fmtDataCurta(carro.vencimentoDoc)}</span>`;
+  else txt = `<span style="color:var(--muted)">📄 IPVA/Licenciamento: ${fmtDataCurta(carro.vencimentoDoc)}</span>`;
+  return `<div class="sub">${txt}</div>`;
+}
+
+// ===================== CLIENTES (dados) =====================
+function saldoAluguel(a) {
+  if (!a) return 0;
+  return Math.max(0, Number(a.valorTotal) - Number((a.pagamento && a.pagamento.valorPago) || 0));
+}
+function saldoCliente(clienteId, nome) {
+  let s = 0;
+  dados.carros.forEach(c => {
+    if (c.aluguelAtivo && ((c.aluguelAtivo.clienteId && c.aluguelAtivo.clienteId === clienteId) || (!c.aluguelAtivo.clienteId && c.aluguelAtivo.cliente === nome))) {
+      s += saldoAluguel(c.aluguelAtivo);
+    }
+    (c.historico || []).forEach(h => {
+      if ((h.clienteId && h.clienteId === clienteId) || (!h.clienteId && h.cliente === nome)) s += Number(h.saldoPendente || 0);
+    });
+  });
+  return s;
+}
+function badgeStatusCli(cli) {
+  if (cli.status === 'Bloqueado') return `<span class="badge red">🚫 Bloqueado</span>`;
+  if (cli.status === 'Atencao') return `<span class="badge yellow">⚠️ Atenção</span>`;
+  return `<span class="badge green">✅ OK</span>`;
+}
+
+// ===================== FINANCEIRO =====================
+function resumoFinanceiro() {
+  const agora = new Date();
+  const mes = agora.getMonth(), ano = agora.getFullYear();
+  let fat = 0, desp = 0, aberto = 0;
+  const noMes = iso => { const d = new Date(iso); return d.getMonth() === mes && d.getFullYear() === ano; };
+  dados.carros.forEach(c => {
+    if (c.aluguelAtivo) {
+      const a = c.aluguelAtivo;
+      if (noMes(a.dataSaida)) fat += Number(a.valorTotal);
+      aberto += saldoAluguel(a);
+    }
+    (c.historico || []).forEach(h => {
+      if (noMes(h.dataEntrega)) fat += Number(h.valorTotal);
+    });
+    (c.despesas || []).forEach(x => { if (noMes(x.data)) desp += Number(x.valor); });
+    (c.multas || []).forEach(m => { if (noMes(m.data)) desp += Number(m.valor); });
+  });
+  (dados.despesasGerais || []).forEach(x => { if (noMes(x.data)) desp += Number(x.valor); });
+  return { fat, desp, lucro: fat - desp, aberto };
+}
+function totalCaucao() {
+  return dados.carros.reduce((s, c) => s + (c.aluguelAtivo ? Number(c.aluguelAtivo.caucao || 0) : 0), 0);
+}
+// Financeiro individual do carro (não inclui despesas gerais)
+function resumoCarro(carro) {
+  let receita = 0, despesas = 0, aberto = 0;
+  if (carro.aluguelAtivo) {
+    receita += Number(carro.aluguelAtivo.valorTotal);
+    aberto += saldoAluguel(carro.aluguelAtivo);
+  }
+  (carro.historico || []).forEach(h => {
+    receita += Number(h.valorTotal || 0);
+    aberto += Number(h.saldoPendente || 0);
+  });
+  (carro.despesas || []).forEach(x => { despesas += Number(x.valor); });
+  (carro.multas || []).forEach(m => { despesas += Number(m.valor); });
+  const lucro = receita - despesas;
+  const invest = Number(carro.valorCompra || 0);
+  return { receita, despesas, aberto, lucro, invest, retorno: invest > 0 ? lucro - invest : null };
+}
+
+// ===================== NAVEGAÇÃO =====================
+function irPara(pagina) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav.bottom button').forEach(b => b.classList.remove('active'));
+  $('page-' + pagina).classList.add('active');
+  $('nav-' + pagina).classList.add('active');
+  window.scrollTo(0,0);
+  if (pagina === 'inicio') renderDash();
+  else if (pagina === 'fin') renderFin();
+  else if (pagina === 'carros') renderAdmin();
+  else if (pagina === 'clientes') renderClientes();
+}
+
+// ===================== INÍCIO =====================
+function renderDash() {
+  const carros = dados.carros;
+  const alugados = carros.filter(c => c.aluguelAtivo);
+  const disp = carros.filter(c => !c.aluguelAtivo && c.estadoCarro === 'disponivel').length;
+
+  $('stTotal').textContent = carros.length;
+  $('stAlugados').textContent = alugados.length;
+  $('stDisp').textContent = disp;
+  $('stAlertas').textContent = carros.filter(ehAlerta).length;
+
+  renderAtencao();
+  renderAlugados(alugados);
+}
+
+// Itens que precisam de ação hoje
+function itensAtencao() {
+  const out = [];
+  dados.carros.forEach(c => {
+    const nome = `${c.marca} ${c.modelo} (${c.placa})`;
+    const st = corStatus(c);
+    if (st === 'atrasado') {
+      out.push({ red: true, ic: '⏰', id: c.id, txt: `${nome} — devolução de ${c.aluguelAtivo.cliente} atrasada há ${diasAtraso(c)} dia(s)` });
+    } else if (st === 'manutencao') {
+      if (c.estadoCarro === 'oficina') out.push({ red: true, ic: '🔧', id: c.id, txt: `${nome} — na oficina` });
+      else out.push({ red: true, ic: '🛢️', id: c.id, txt: `${nome} — troca de óleo VENCIDA (${fmtNum(-kmRestantes(c))} km acima)` });
+    } else if (st === 'atencao') {
+      out.push({ red: false, ic: '🛢️', id: c.id, txt: `${nome} — faltam ${fmtNum(kmRestantes(c))} km para a troca de óleo` });
+    }
+    const d = diasParaDoc(c);
+    if (d !== null && d <= 30) {
+      out.push({ red: d < 0, ic: '📄', id: c.id, txt: `${nome} — IPVA/Licenciamento ${d < 0 ? 'VENCIDO há ' + (-d) + ' dia(s)' : 'vence em ' + d + ' dia(s)'}` });
+    }
+  });
+  return out;
+}
+function renderAtencao() {
+  const bloco = $('blocoAtencao');
+  const itens = itensAtencao();
+  if (!itens.length) { bloco.style.display = 'none'; bloco.innerHTML = ''; return; }
+  const temVermelho = itens.some(i => i.red);
+  bloco.className = temVermelho ? 'danger' : 'warn';
+  bloco.style.display = 'block';
+  bloco.innerHTML = `<h3>⚠️ Atenção hoje (${itens.length})</h3>` +
+    itens.map(i => `<div class="at-item" onclick="abrirDetalhe(${i.id})">${i.ic} <span>${i.txt}</span></div>`).join('');
+}
+
+// "Alugados agora" — somente carros alugados
+function renderAlugados(alugados) {
+  $('qtdAlugados').textContent = alugados.length;
+  const el = $('listaAlugados');
+  if (!alugados.length) {
+    el.innerHTML = `<div class="card" style="text-align:center">
+      <div style="font-size:2rem">🔑</div>
+      <p style="margin:6px 0 12px;color:var(--muted)">Nenhum carro alugado no momento</p>
+      <button class="btn btn-primary" onclick="abrirAluguel()">➕ Dar saída</button>
+    </div>`;
+    return;
+  }
+  el.innerHTML = alugados.map(c => {
+    const a = c.aluguelAtivo;
+    const st = corStatus(c);
+    const saldo = saldoAluguel(a);
+    const badge = st === 'atrasado' ? `<span class="badge red">⏰ ATRASADO</span>` : `<span class="badge blue">Alugado</span>`;
+    const msgWhats = saldo > 0 ? msgCobrancaItem(c, saldo) : msgSaida(c, a);
+    return `<div class="car-card st-${st}" onclick="abrirDetalhe(${c.id})">
+      <div class="cc-row">
+        <div class="car-info">
+          <div class="name">${esc(c.modelo)}/${c.ano} <span style="color:var(--muted);font-weight:400">— ${c.placa} • ${esc(c.cor)}</span></div>
+        </div>
+        <div class="badge-stack">${badge}${badgeDoc(c)}</div>
+      </div>
+      <div class="sub" style="margin-top:6px">
+        👤 <b>${esc(a.cliente)}</b>
+        <a class="wa-link" href="${whatsLink(a.telefone, 'Olá ' + esc(a.cliente.split(' ')[0]) + '! 🚗 LocaFácil')}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📱</a>
+      </div>
+      <div class="sub">📅 Saída: ${fmtDataCurta(a.dataSaida)} · Previsão: ${fmtDataCurta(a.previsaoRetorno)} — ${prazoRetorno(c)}</div>
+      <div class="sub" style="color:var(--muted)">🛣️ KM saída: ${fmtNum(a.kmSaida)} · 💵 Diária: ${fmtR$(c.valorDiaria)}${saldo > 0 ? ` · <b style="color:var(--red)">em aberto: ${fmtR$(saldo)}</b>` : ' · ✅ pago'}</div>
+      <div class="btn-pair">
+        <button class="btn btn-green btn-sm" onclick="event.stopPropagation();abrirRetorno(${c.id})">↩ Dar retorno rápido</button>
+        <a class="btn btn-outline btn-sm" href="${whatsLink(a.telefone, msgWhats)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${saldo > 0 ? '💰 Cobrar' : '📱 WhatsApp'}</a>
+      </div>
+    </div>`;
+  }).join('');
+}
+function msgCobrancaItem(c, saldo) {
+  return msgCobranca({ cliente: c.aluguelAtivo.cliente, saldo, carro: c });
+}
+
+// ===================== FINANÇAS (tela) =====================
+function renderFin() {
+  const f = resumoFinanceiro();
+  $('fFat').textContent = fmtR$(f.fat);
+  $('fDesp').textContent = fmtR$(f.desp);
+  $('fCaucao').textContent = fmtR$(totalCaucao());
+  const elLucro = $('fLucro');
+  elLucro.textContent = fmtR$(f.lucro);
+  elLucro.className = 'big ' + (f.lucro > 0 ? 'pos' : f.lucro < 0 ? 'neg' : '');
+  const agora = new Date();
+  $('fMesRef').textContent = agora.toLocaleDateString('pt-BR', { month: 'long' }) + '/' + agora.getFullYear();
+
+  // chip da aba
+  const nAberto = itensAReceber().length;
+  const chip = $('chipFin');
+  chip.style.display = nAberto ? 'inline-block' : 'none';
+  chip.textContent = nAberto;
+
+  renderReceber();
+  renderDespesasGerais();
+  renderDespesasPorCarro();
+}
+
+function renderReceber() {
+  const total = itensAReceber().reduce((s, i) => s + i.saldo, 0);
+  $('stTotalAberto').textContent = fmtR$(total);
+  $('stTotalAberto').parentElement.className = 'stat ' + (total > 0 ? 'red' : 'green');
+
+  const filtro = ($('filtroReceber').value || '').toLowerCase().trim();
+  let itens = itensAReceber().map(it => {
+    const c = dados.carros.find(x => x.id === it.carId);
+    return { ...it, carro: c };
+  }).filter(it => {
+    if (!filtro) return true;
+    const alvo = (it.cliente + ' ' + (it.carro ? it.carro.marca + ' ' + it.carro.modelo + ' ' + it.carro.placa : '')).toLowerCase();
+    return alvo.includes(filtro);
+  });
+
+  const el = $('listaReceber');
+  if (!itens.length) {
+    el.innerHTML = `<div class="empty"><span class="icon">✅</span>${total > 0 ? 'Nada encontrado com esse filtro.' : 'Nenhuma pendência financeira. Tudo em dia!'}</div>`;
+    return;
+  }
+  el.innerHTML = itens.map(it => {
+    const tipoBadge = it.tipo === 'ativo'
+      ? `<span class="badge blue">Em aluguel</span>`
+      : `<span class="badge gray">Devolvido</span>`;
+    const key = it.tipo === 'ativo' ? `ativo|${it.carId}` : `hist|${it.carId}|${it.idx}`;
+    return `<div class="car-card st-atrasado">
+      <div class="cc-row">
+        <div class="car-info">
+          <div class="name">👤 ${esc(it.cliente)} ${tipoBadge}</div>
+          <div class="plate">${it.carro ? esc(it.carro.marca) + ' ' + esc(it.carro.modelo) + ' — ' + it.carro.placa : 'Carro removido'}</div>
+          <div class="sub" style="color:var(--red);font-weight:800">Em aberto: ${fmtR$(it.saldo)}</div>
+        </div>
+      </div>
+      <div class="btn-pair">
+        <button class="btn btn-green btn-sm" onclick="abrirPagamento('${key}')">💵 Registrar pagamento</button>
+        <a class="btn btn-outline btn-sm" href="${whatsLink(it.telefone, msgCobranca(it))}" target="_blank" rel="noopener">📱 Cobrar no WhatsApp</a>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// Despesas gerais da locadora
+function renderDespesasGerais() {
+  const agora = new Date();
+  const mes = agora.getMonth(), ano = agora.getFullYear();
+  const doMes = (dados.despesasGerais || []).filter(x => { const d = new Date(x.data); return d.getMonth() === mes && d.getFullYear() === ano; });
+  $('fDespGeral').textContent = fmtR$(doMes.reduce((s, x) => s + Number(x.valor), 0));
+  const lista = (dados.despesasGerais || []).slice().reverse().slice(0, 10);
+  $('listaDespGerais').innerHTML = lista.length
+    ? lista.map((x) => {
+        const idxReal = (dados.despesasGerais || []).length - 1 - (dados.despesasGerais || []).slice().reverse().slice(0, 10).indexOf(x);
+        return `<div class="hist-item">
+          <span class="del-link" onclick="excluirDespesaGeral(${idxReal})">excluir</span>
+          <b>💸 ${fmtR$(x.valor)}</b>
+          <span class="muted">${esc(x.descricao)} · ${fmtDataCurta(x.data)}</span>
+        </div>`;
+      }).join('')
+    : '<p class="hint">Nenhuma despesa geral registrada.</p>';
+}
+function abrirDespesaGeral() {
+  abrirModal(`
+    <h3>➕ Despesa geral da locadora</h3>
+    <p class="hint">Despesas que não são de um carro específico (aluguel do pátio, salário, energia...).</p>
+    <form onsubmit="salvarDespesaGeral(event)">
+      <div class="row">
+        <div><label>Data *</label><input id="dg_data" type="date" required value="${new Date().toISOString().slice(0,10)}"></div>
+        <div><label>Valor (R$) *</label><input id="dg_valor" type="number" required min="0" step="0.01" placeholder="0,00"></div>
+      </div>
+      <label>Descrição *</label>
+      <input id="dg_desc" required placeholder="Ex: aluguel do pátio, energia...">
+      <br><br>
+      <button type="submit" class="btn btn-primary btn-block">💾 Salvar despesa</button>
+    </form>
+  `);
+}
+function salvarDespesaGeral(ev) {
+  ev.preventDefault();
+  dados.despesasGerais = dados.despesasGerais || [];
+  dados.despesasGerais.push({
+    data: $('dg_data').value,
+    valor: Number($('dg_valor').value),
+    descricao: $('dg_desc').value.trim()
+  });
+  salvar();
+  fecharModal();
+  renderFin();
+  toast('💸 Despesa geral registrada');
+}
+function excluirDespesaGeral(idx) {
+  dados.despesasGerais.splice(idx, 1);
+  salvar();
+  renderFin();
+}
+
+// Despesas por carro (resumo)
+function renderDespesasPorCarro() {
+  const linhas = dados.carros.map(c => {
+    const despCarro = (c.despesas || []).reduce((s, x) => s + Number(x.valor), 0);
+    const multas = (c.multas || []).reduce((s, x) => s + Number(x.valor), 0);
+    const total = despCarro + multas;
+    return { c, despCarro, multas, total };
+  }).filter(x => x.total > 0).sort((a, b) => b.total - a.total);
+
+  $('listaDespCarros').innerHTML = linhas.length
+    ? linhas.map(x => `
+        <div class="hist-item">
+          <b>${esc(x.c.marca)} ${esc(x.c.modelo)} <span style="color:var(--muted);font-weight:400">(${x.c.placa})</span></b>
+          <span class="muted">Despesas: ${fmtR$(x.despCarro)}${x.multas > 0 ? ' + multas: ' + fmtR$(x.multas) : ''} — <b style="color:var(--red)">total ${fmtR$(x.total)}</b></span>
+          <div class="btn-pair">
+            <button class="btn btn-outline btn-sm" onclick="abrirDespesas(${x.c.id})">💸 Lançar / ver</button>
+          </div>
+        </div>`).join('')
+    : '<p class="hint">Nenhuma despesa por carro registrada.</p>';
+}
+
+// ===================== MODAL =====================
+function abrirModal(html) {
+  $('modalContent').innerHTML = `<button class="modal-close" onclick="fecharModal()">✕</button>` + html;
+  $('modalBg').style.display = 'flex';
+}
+function fecharModal() { $('modalBg').style.display = 'none'; }
+
+// Configurações (menu ⚙️)
+function abrirConfig() {
+  abrirModal(`
+    <h3>⚙️ Configurações</h3>
+    <p class="hint">Backup dos dados: clientes, carros, aluguéis, financeiro e histórico.</p>
+    <button class="btn btn-outline btn-block" style="margin-top:14px" onclick="fazerBackup()">💾 Fazer backup (exportar JSON)</button>
+    <button class="btn btn-outline btn-block" onclick="$('inputRestoreCfg').click()">📂 Restaurar backup (importar JSON)</button>
+    <input type="file" id="inputRestoreCfg" accept=".json,application/json" style="display:none" onchange="restaurarBackup(event)">
+  `);
+}
+
+// ===================== WHATSAPP =====================
+function whatsLink(tel, msg) {
+  let d = String(tel || '').replace(/\D/g, '');
+  if (d && d.length <= 11) d = '55' + d;
+  return 'https://wa.me/' + d + '?text=' + encodeURIComponent(msg);
+}
+function itensChecklist(ck) {
+  const nomes = { estepe: 'Estepe', macaco: 'Macaco', documento: 'Documento', limpo: 'Limpo' };
+  const itens = Object.keys(nomes).filter(k => ck && ck[k]).map(k => '✅ ' + nomes[k]);
+  return itens.length ? itens.join(' · ') : '—';
+}
+function msgSaida(c, a) {
+  const linhas = [
+    '✅ *Comprovante de Saída — LocaFácil*',
+    '',
+    '👤 Cliente: ' + a.cliente,
+    '🚗 Carro: ' + c.marca + ' ' + c.modelo + ' (' + c.placa + ')',
+    '📅 Saída: ' + fmtData(a.dataSaida),
+    '🔁 Previsão de retorno: ' + fmtData(a.previsaoRetorno),
+    '🛣️ KM de saída: ' + fmtNum(a.kmSaida) + ' km',
+    '⛽ Combustível: ' + a.combustivel,
+    '🧰 Itens: ' + itensChecklist(a.checklist),
+    a.observacoes ? '📝 Obs./Avarias: ' + a.observacoes : null,
+    '',
+    '💰 Valor total: *' + fmtR$(a.valorTotal) + '*',
+    '💳 Pagamento: ' + (a.pagamento ? a.pagamento.status : '—') + ' — pago ' + fmtR$((a.pagamento && a.pagamento.valorPago) || 0) + ' via ' + esc((a.pagamento && a.pagamento.forma) || '—'),
+    (a.valorTotal - ((a.pagamento && a.pagamento.valorPago) || 0) > 0 ? '⚠️ Saldo em aberto: ' + fmtR$(saldoAluguel(a)) : '✅ Quitado'),
+    (a.caucao > 0 ? '🔒 Caução/depósito: ' + fmtR$(a.caucao) : null),
+    '',
+    'Boa viagem! 🚗💨'
+  ].filter(x => x !== null);
+  return linhas.join('\n');
+}
+function msgRetorno(c, h) {
+  const linhas = [
+    '↩️ *Comprovante de Devolução — LocaFácil*',
+    '',
+    '👤 Cliente: ' + h.cliente,
+    '🚗 Carro: ' + c.marca + ' ' + c.modelo + ' (' + c.placa + ')',
+    '📅 Saída: ' + fmtData(h.dataSaida),
+    '📅 Devolvido em: ' + fmtData(h.dataEntrega),
+    '🛣️ KM saída: ' + fmtNum(h.kmSaida) + ' km',
+    '🛣️ KM chegada: ' + fmtNum(h.kmChegada) + ' km',
+    '📏 Rodado: ' + fmtNum(h.kmRodado) + ' km',
+    h.combustivelChegada ? '⛽ Combustível na devolução: ' + h.combustivelChegada : null,
+    h.checklistRetorno ? '🧰 Itens: ' + itensChecklist(h.checklistRetorno) : null,
+    h.obsRetorno ? '📝 Avarias/Obs.: ' + h.obsRetorno : null,
+    '',
+    '💰 Valor total: *' + fmtR$(h.valorTotal) + '*',
+    (h.saldoPendente > 0 ? '⚠️ Saldo em aberto: ' + fmtR$(h.saldoPendente) : '✅ Pagamento quitado'),
+    (h.caucao > 0 ? '🔒 Caução/depósito: ' + fmtR$(h.caucao) + ' (a devolver)' : null),
+    '',
+    'Obrigado pela preferência! 🙏'
+  ].filter(x => x !== null);
+  return linhas.join('\n');
+}
+function msgAtraso(c) {
+  const dias = diasAtraso(c);
+  const linhas = [
+    '⚠️ *Aviso de atraso — LocaFácil*',
+    '',
+    '👤 ' + c.aluguelAtivo.cliente,
+    '🚗 O carro ' + c.marca + ' ' + c.modelo + ' (' + c.placa + ') tem devolução prevista para ' + fmtDataCurta(c.aluguelAtivo.previsaoRetorno) + '.',
+    '',
+    'Já se passaram *' + dias + ' dia(s)* de atraso.',
+    'Valor extra das diárias: *' + fmtR$(dias * Number(c.valorDiaria)) + '*',
+    '',
+    'Por favor, entre em contato para regularizar. 🙏'
+  ];
+  return linhas.join('\n');
+}
+function posOps(titulo, subtitulo, whatsHref) {
+  abrirModal(`
+    <div style="text-align:center;padding:10px 0">
+      <div style="font-size:2.6rem">✅</div>
+      <h3 style="margin-top:6px">${titulo}</h3>
+      <p style="color:var(--muted);font-size:.9rem">${subtitulo}</p>
+      ${whatsHref ? `<a class="btn btn-green btn-block" style="margin-top:16px" href="${whatsHref}" target="_blank" rel="noopener">📱 Enviar comprovante no WhatsApp</a>` : `<p class="hint" style="margin-top:12px">Telefone não informado — WhatsApp indisponível.</p>`}
+      <button class="btn btn-outline btn-block" onclick="fecharModal()">Fechar</button>
+    </div>
+  `);
+}
+
+// ===================== PRONTUÁRIO DO CARRO =====================
+function abrirDetalhe(id) {
+  const c = dados.carros.find(x => x.id === id);
+  if (!c) return;
+  const st = corStatus(c);
+  const [cor, rotulo] = ROTULOS_ST[st] || ['gray', st];
+
+  // resumo financeiro do carro
+  const rf = resumoCarro(c);
+  const lucroCor = rf.lucro > 0 ? 'var(--green)' : rf.lucro < 0 ? 'var(--red)' : 'var(--text)';
+  let invHtml = '';
+  if (rf.invest > 0) {
+    const ok = rf.retorno >= 0;
+    invHtml = `<div class="fin-item" style="grid-column:1/-1">
+      <span class="t">💵 Investimento: <b>${fmtR$(rf.invest)}</b></span><br>
+      <span class="t">Retorno acumulado do veículo:</span>
+      <span class="v" style="color:${ok ? 'var(--green)' : 'var(--red)'}">${ok ? '+' : ''}${fmtR$(rf.retorno)}</span>
+      <span class="t">${ok ? '✅ já pagou o investimento' : '⚠️ falta ' + fmtR$(-rf.retorno) + ' para pagar o investimento'}</span>
+    </div>`;
+  }
+  const finHtml = `
+    <h3>📊 Financeiro do carro</h3>
+    <div class="fin-grid">
+      <div class="fin-item"><div class="v" style="color:var(--green)">${fmtR$(rf.receita)}</div><div class="t">Receita total</div></div>
+      <div class="fin-item"><div class="v" style="color:var(--red)">${fmtR$(rf.despesas)}</div><div class="t">Despesas (óleo, manut., lavagem, multas)</div></div>
+      <div class="fin-item"><div class="v" style="color:${rf.aberto > 0 ? 'var(--red)' : 'var(--muted)'}">${fmtR$(rf.aberto)}</div><div class="t">Saldo em aberto</div></div>
+      <div class="fin-item"><div class="v" style="color:${lucroCor}">${fmtR$(rf.lucro)}</div><div class="t">Lucro líquido</div></div>
+      ${invHtml}
+    </div>`;
+
+  // multas
+  const multas = (c.multas || []).slice().reverse().map((m, i) => {
+    const idxReal = (c.multas || []).length - 1 - i;
+    return `<div class="hist-item">
+      <span class="del-link" onclick="excluirMulta(${c.id}, ${idxReal})">excluir</span>
+      <b>🚨 Multa — ${fmtR$(m.valor)}</b>
+      <span class="muted">${esc(m.descricao)} · ${fmtDataCurta(m.data)}${m.cliente ? ' · 👤 ' + esc(m.cliente) : ''}</span>
+    </div>`;
+  }).join('');
+
+  const botoesEstado = c.aluguelAtivo ? '' : `
+    <div class="btn-pair">
+      <button class="btn btn-outline btn-sm" onclick="setEstado(${c.id}, 'disponivel')">✅ Disponível</button>
+      <button class="btn btn-outline btn-sm" onclick="setEstado(${c.id}, 'limpeza')">🧼 Limpeza</button>
+      <button class="btn btn-outline btn-sm" onclick="setEstado(${c.id}, 'oficina')">🔧 Oficina</button>
+    </div>`;
+
+  let acoes = `
+    ${!c.aluguelAtivo && c.estadoCarro === 'disponivel' ? `<button class="btn btn-primary btn-block" onclick="fecharModal();abrirAluguel(${c.id})">➕ Dar saída (alugar)</button>` : ''}
+    ${c.aluguelAtivo ? `<button class="btn btn-green btn-block" onclick="fecharModal();abrirRetorno(${c.id})">↩ Dar retorno (devolver)</button>` : ''}
+    ${st === 'atrasado' ? `<a class="btn btn-green btn-block" href="${whatsLink(c.aluguelAtivo.telefone, msgAtraso(c))}" target="_blank" rel="noopener">📱 Avisar cliente sobre o atraso</a>` : ''}
+    ${statusManutencao(c) !== 'ok' ? `<button class="btn btn-outline btn-block" onclick="marcarOleo(${c.id})">🛢️ Marcar óleo como trocado</button>` : ''}
+    ${botoesEstado}
+    <button class="btn btn-outline btn-block" onclick="abrirDespesas(${c.id})">💸 Despesas do carro</button>
+    <button class="btn btn-outline btn-block" onclick="abrirMulta(${c.id})">🚨 Registrar multa</button>
+    <button class="btn btn-outline btn-block" onclick="fecharModal();abrirFormCarro(${c.id})">✏️ Editar dados</button>
+    <button class="btn btn-red btn-block btn-sm" onclick="excluirCarro(${c.id})">🗑️ Excluir carro</button>
+  `;
+
+  const infoAluguel = c.aluguelAtivo ? (() => {
+    const a = c.aluguelAtivo;
+    const p = a.pagamento || {};
+    const saldo = saldoAluguel(a);
+    let html = `<p style="margin-top:6px;font-size:.9rem">🔵 Alugado para <b>${esc(a.cliente)}</b> (${esc(a.telefone)}) — previsão: <b>${fmtData(a.previsaoRetorno)}</b> · KM saída: ${fmtNum(a.kmSaida)} · ⛽ ${esc(a.combustivel)}</p>`;
+    if (st === 'atrasado') {
+      html += `<p style="margin-top:6px;font-size:.9rem;color:var(--red);font-weight:700">⏰ ATRASADO há ${diasAtraso(c)} dia(s) — extra sugerido: ${fmtR$(diasAtraso(c) * Number(c.valorDiaria))}</p>`;
+    }
+    html += `<p style="margin-top:4px;font-size:.9rem">💰 ${fmtR$(a.valorTotal)} — <span class="badge ${p.status==='Pago'?'green':p.status==='Parcial'?'yellow':'red'}">${esc(p.status || '—')}</span> · pago ${fmtR$(p.valorPago||0)} via ${esc(p.forma || '—')}${saldo > 0 ? ` · <b style="color:var(--red)">saldo ${fmtR$(saldo)}</b>` : ' · ✅ quitado'}${a.caucao > 0 ? ` · 🔒 caução ${fmtR$(a.caucao)}` : ''}</p>`;
+    html += `<p style="margin-top:4px;font-size:.85rem;color:var(--muted)">🧰 ${itensChecklist(a.checklist)}${a.observacoes ? ' · 📝 ' + esc(a.observacoes) : ''}</p>`;
+    return html;
+  })() : '';
+
+  const historicoAlugueis = (c.historico || []).slice().reverse();
+  const histAlugueisHtml = historicoAlugueis.length
+    ? historicoAlugueis.map(h => `
+        <div class="hist-item">
+          <b>👤 ${esc(h.cliente)}</b>
+          <span class="muted">Saída: ${fmtData(h.dataSaida)} → Previsão: ${fmtDataCurta(h.previsaoRetorno)}</span><br>
+          <span class="muted">Devolvido: ${fmtData(h.dataEntrega)}</span><br>
+          KM saída: <b>${fmtNum(h.kmSaida)}</b> · KM chegada: <b>${fmtNum(h.kmChegada)}</b> · Rodado: <b style="color:var(--primary)">${fmtNum(h.kmRodado)} km</b><br>
+          <span class="muted">Tel: ${esc(h.telefone)} · Valor: ${fmtR$(h.valorTotal)} (${esc((h.pagamento && h.pagamento.status) || '—')}${h.saldoPendente > 0 ? ' · saldo ' + fmtR$(h.saldoPendente) : ' · quitado'})${h.combustivel ? ' · ⛽ ' + esc(h.combustivel) : ''}${h.caucao > 0 ? ' · 🔒 caução ' + fmtR$(h.caucao) : ''}</span>
+          ${h.obsRetorno ? `<br><span class="muted">↩️ Avarias: ${esc(h.obsRetorno)}</span>` : ''}
+        </div>`).join('')
+    : `<div class="empty" style="padding:16px">Nenhum aluguel registrado ainda.</div>`;
+
+  const historicoOleo = (c.historicoTrocas || []).slice().reverse();
+  const histOleoHtml = historicoOleo.length
+    ? historicoOleo.map(t => `
+        <div class="hist-item">
+          <b>🛢️ Troca de óleo</b>
+          <span class="muted">KM da troca: <b>${fmtNum(t.km)}</b> · Data: ${fmtDataCurta(t.data)}</span>
+        </div>`).join('')
+    : `<div class="empty" style="padding:16px">Nenhuma troca registrada no sistema.<br><span class="hint">Última troca conhecida: ${fmtNum(c.kmUltimaTroca)} km</span></div>`;
+
+  const docD = diasParaDoc(c);
+  const docHtml = docD === null ? '' :
+    (docD < 0 ? `<p style="margin-top:6px;font-size:.9rem;color:var(--red);font-weight:700">📄 IPVA/Licenciamento VENCIDO em ${fmtDataCurta(c.vencimentoDoc)}</p>`
+    : docD <= 30 ? `<p style="margin-top:6px;font-size:.9rem;color:var(--yellow);font-weight:700">📄 IPVA/Licenciamento vence em ${docD} dia(s) — ${fmtDataCurta(c.vencimentoDoc)}</p>`
+    : `<p style="margin-top:6px;font-size:.85rem;color:var(--muted)">📄 IPVA/Licenciamento: ${fmtDataCurta(c.vencimentoDoc)}</p>`);
+
+  abrirModal(`
+    <h3>${esc(c.marca)} ${esc(c.modelo)} <span class="badge ${cor}" style="vertical-align:middle">${rotulo}</span></h3>
+    <p style="color:var(--muted);font-size:.9rem">${c.placa} · ${c.ano} · ${esc(c.cor)} · KM atual: <b>${fmtNum(c.kmAtual)}</b> · ${fmtR$(c.valorDiaria)}/dia</p>
+    ${docHtml}
+    ${infoAluguel}
+    <hr class="divider">
+    ${acoes}
+    <hr class="divider">
+    ${finHtml}
+    <hr class="divider">
+    <h3>🚨 Multas / infrações</h3>
+    ${multas || '<div class="empty" style="padding:16px">Nenhuma multa registrada.</div>'}
+    <h3>📋 Histórico de locações</h3>
+    ${histAlugueisHtml}
+    <h3>🛢️ Histórico de trocas de óleo</h3>
+    ${histOleoHtml}
+  `);
+}
+
+// ===================== DESPESAS POR CARRO =====================
+const CATEG_DESPESA = { Manut: '🔧 Manutenção', Oleo: '🛢️ Óleo', Pneu: '🛞 Pneu', Lavagem: '🧼 Lavagem', Outros: '📦 Outros' };
+function abrirDespesas(id) {
+  const c = dados.carros.find(x => x.id === id);
+  if (!c) return;
+  c.despesas = c.despesas || [];
+  const lista = c.despesas.slice().reverse().map((d, i) => {
+    const idxReal = c.despesas.length - 1 - i;
+    return `<div class="hist-item">
+      <span class="del-link" onclick="excluirDespesa(${id}, ${idxReal})">excluir</span>
+      <b>💸 ${fmtR$(d.valor)}</b>
+      <span class="muted">${CATEG_DESPESA[d.categoria] || '📦 Outros'} · ${esc(d.descricao)} · ${fmtDataCurta(d.data)}</span>
+    </div>`;
+  }).join('');
+  const total = c.despesas.reduce((s, d) => s + Number(d.valor), 0);
+
+  abrirModal(`
+    <h3>💸 Despesas — ${esc(c.marca)} ${esc(c.modelo)}</h3>
+    <p class="hint">Total de despesas do carro: <b>${fmtR$(total)}</b></p>
+    <form onsubmit="salvarDespesa(event, ${id})">
+      <div class="row">
+        <div><label>Data *</label><input id="d_data" type="date" required value="${new Date().toISOString().slice(0,10)}"></div>
+        <div><label>Valor (R$) *</label><input id="d_valor" type="number" required min="0" step="0.01" placeholder="0,00"></div>
+      </div>
+      <label>Categoria</label>
+      <select id="d_categoria">${Object.entries(CATEG_DESPESA).map(([k,v]) => `<option value="${k}">${v}</option>`).join('')}</select>
+      <label>Descrição *</label>
+      <input id="d_desc" required placeholder="Ex: Troca de óleo, pneu, lavagem...">
+      <br><br>
+      <button type="submit" class="btn btn-primary btn-block">➕ Adicionar despesa</button>
+    </form>
+    <hr class="divider">
+    ${lista || '<div class="empty" style="padding:16px">Nenhuma despesa registrada.</div>'}
+  `);
+}
+function salvarDespesa(ev, id) {
+  ev.preventDefault();
+  const c = dados.carros.find(x => x.id === id);
+  if (!c) return;
+  c.despesas = c.despesas || [];
+  c.despesas.push({
+    data: $('d_data').value,
+    valor: Number($('d_valor').value),
+    categoria: $('d_categoria').value,
+    descricao: $('d_desc').value.trim()
+  });
+  salvar();
+  abrirDespesas(id);
+  renderFin();
+  toast('💸 Despesa registrada');
+}
+function excluirDespesa(id, idx) {
+  const c = dados.carros.find(x => x.id === id);
+  if (!c || !c.despesas) return;
+  c.despesas.splice(idx, 1);
+  salvar();
+  abrirDespesas(id);
+  renderFin();
+}
+
+// ===================== MULTAS =====================
+function abrirMulta(id) {
+  const c = dados.carros.find(x => x.id === id);
+  if (!c) return;
+  const a = c.aluguelAtivo;
+  const vinculo = a
+    ? `<div class="alert info">🔗 Vinculada ao aluguel atual de <b>${esc(a.cliente)}</b> (saída ${fmtDataCurta(a.dataSaida)}${a.previsaoRetorno ? ' → ' + fmtDataCurta(a.previsaoRetorno) : ''}).</div>`
+    : `<div class="hint">Nenhum aluguel ativo — a multa ficará registrada apenas no carro.</div>`;
+  abrirModal(`
+    <h3>🚨 Registrar multa — ${esc(c.marca)} ${esc(c.modelo)} (${c.placa})</h3>
+    ${vinculo}
+    <form onsubmit="salvarMulta(event, ${id})">
+      <div class="row">
+        <div><label>Data *</label><input id="m_data" type="date" required value="${new Date().toISOString().slice(0,10)}"></div>
+        <div><label>Valor (R$) *</label><input id="m_valor" type="number" required min="0" step="0.01" placeholder="0,00"></div>
+      </div>
+      <label>Descrição *</label>
+      <input id="m_desc" required placeholder="Ex: multa velocidade, estacionamento...">
+      <br><br>
+      <button type="submit" class="btn btn-red btn-block">🚨 Salvar multa</button>
+    </form>
+  `);
+}
+function salvarMulta(ev, id) {
+  ev.preventDefault();
+  const c = dados.carros.find(x => x.id === id);
+  if (!c) return;
+  c.multas = c.multas || [];
+  const m = {
+    data: $('m_data').value,
+    valor: Number($('m_valor').value),
+    descricao: $('m_desc').value.trim()
+  };
+  if (c.aluguelAtivo) {
+    m.cliente = c.aluguelAtivo.cliente;
+    m.telefone = c.aluguelAtivo.telefone;
+    m.periodo = { saida: c.aluguelAtivo.dataSaida, retorno: c.aluguelAtivo.previsaoRetorno };
+  }
+  c.multas.push(m);
+  salvar();
+  toast('🚨 Multa registrada');
+  abrirDetalhe(id);
+  renderFin();
+}
+function excluirMulta(id, idx) {
+  const c = dados.carros.find(x => x.id === id);
+  if (!c || !c.multas) return;
+  c.multas.splice(idx, 1);
+  salvar();
+  abrirDetalhe(id);
+  renderFin();
+}
+
+// ===================== ESTADO DO CARRO / MANUTENÇÃO =====================
+function setEstado(id, estado) {
+  const c = dados.carros.find(x => x.id === id);
+  if (!c || c.aluguelAtivo) return;
+  c.estadoCarro = estado;
+  salvar();
+  renderDash(); renderAdmin();
+  abrirDetalhe(id);
+}
+function marcarOleo(id) {
+  const c = dados.carros.find(x => x.id === id);
+  if (!c) return;
+  const km = c.kmAtual;
+  if (!confirm(`Marcar troca de óleo no KM atual (${fmtNum(km)})?`)) return;
+  c.kmUltimaTroca = km;
+  c.historicoTrocas = c.historicoTrocas || [];
+  c.historicoTrocas.push({ km, data: new Date().toISOString() });
+  salvar();
+  fecharModal();
+  renderDash(); renderAdmin();
+  toast('🛢️ Troca de óleo registrada!');
+}
+
+// ===================== ALUGUEL (SAÍDA) =====================
+function abrirAluguel(preId) {
+  const disp = dados.carros.filter(c => !c.aluguelAtivo && c.estadoCarro === 'disponivel');
+  if (!disp.length) { toast('Nenhum carro disponível para alugar'); return; }
+
+  const opcoesCarros = disp.map(c =>
+    `<option value="${c.id}" ${preId === c.id ? 'selected' : ''}>${esc(c.marca)} ${esc(c.modelo)} — ${c.placa} (${fmtR$(c.valorDiaria)}/dia)</option>`
+  ).join('');
+  const opcoesCli = dados.clientes
+    .slice().sort((a,b) => a.nome.localeCompare(b.nome))
+    .map(cl => `<option value="${cl.id}">${esc(cl.nome)}${cl.status !== 'OK' ? ' (' + cl.status + ')' : ''}</option>`).join('');
+
+  abrirModal(`
+    <h3>➕ Dar saída (alugar)</h3>
+    <form onsubmit="confirmarAluguel(event)">
+      <label>Carro *</label>
+      <select id="a_carro" required onchange="preencherDiaria()">${opcoesCarros}</select>
+      <label>Cliente cadastrado</label>
+      <select id="a_cli" onchange="cliSelChange()">
+        <option value="">— Selecionar cliente —</option>
+        ${opcoesCli}
+        <option value="__novo__">➕ Novo cliente (preencher abaixo)</option>
+      </select>
+      <div id="cliAviso"></div>
+      <div class="row">
+        <div><label>Nome do cliente *</label><input id="a_cliente" required placeholder="Ex: João da Silva"></div>
+        <div><label>Telefone (WhatsApp) *</label><input id="a_telefone" required inputmode="tel" placeholder="(62) 99999-9999"></div>
+      </div>
+      <label>Data/hora de saída *</label>
+      <input id="a_saida" type="datetime-local" required value="${nowLocalISO()}" onchange="calcularValor()">
+      <label>Previsão de retorno *</label>
+      <input id="a_retorno" type="datetime-local" required onchange="calcularValor()">
+      <label>KM de saída *</label>
+      <input id="a_km" type="number" required min="0">
+      <div class="hint" id="kmHint"></div>
+      <label>Valor total (R$) *</label>
+      <input id="a_valor" type="number" required min="0" step="0.01" oninput="valorManual=true;syncPagamento()">
+
+      <label>⛽ Nível de combustível na saída *</label>
+      <select id="a_comb" required>
+        <option>Reserva</option><option>1/4</option><option selected>1/2</option><option>3/4</option><option>Cheio</option>
+      </select>
+
+      <label>🧰 Itens que o carro acompanha</label>
+      <div class="checks">
+        <label class="check"><input type="checkbox" id="ck_estepe" checked> Estepe</label>
+        <label class="check"><input type="checkbox" id="ck_macaco" checked> Macaco</label>
+        <label class="check"><input type="checkbox" id="ck_doc" checked> Documento</label>
+        <label class="check"><input type="checkbox" id="ck_limpo" checked> Limpo</label>
+      </div>
+
+      <label>📝 Observações / avarias</label>
+      <textarea id="a_obs" rows="2" placeholder="Ex: risco na porta traseira direita..."></textarea>
+
+      <label>💰 Status do pagamento *</label>
+      <select id="a_pagstatus" required onchange="syncPagamento()">
+        <option value="Pago">Pago</option>
+        <option value="Parcial">Parcial</option>
+        <option value="Pendente">Pendente</option>
+      </select>
+      <label>Valor já pago (R$)</label>
+      <input id="a_valorpago" type="number" min="0" step="0.01" value="0.00" oninput="syncPagamento()">
+      <label>Forma de pagamento</label>
+      <select id="a_forma">
+        <option>Pix</option><option>Dinheiro</option><option>Cartão</option>
+      </select>
+      <label>🔒 Caução / depósito (R$)</label>
+      <input id="a_caucao" type="number" min="0" step="0.01" value="0" placeholder="0,00">
+      <div class="hint">Opcional — valor devolvido ao cliente na devolução. Não conta como faturamento.</div>
+
+      <br><br>
+      <button type="submit" class="btn btn-primary btn-block">✅ Confirmar saída</button>
+    </form>
+  `);
+  valorManual = false;
+  preencherDiaria();
+}
+
+let valorManual = false;
+function carroSel() {
+  return dados.carros.find(c => c.id === Number($('a_carro').value));
+}
+function cliSel() {
+  return dados.clientes.find(cl => cl.id === Number($('a_cli').value));
+}
+function cliSelChange() {
+  const v = $('a_cli').value;
+  const cl = cliSel();
+  if (cl) {
+    $('a_cliente').value = cl.nome;
+    $('a_telefone').value = cl.telefone;
+  } else if (v === '__novo__') {
+    $('a_cliente').value = '';
+    $('a_telefone').value = '';
+    $('a_cliente').focus();
+  }
+  const alvo = cl || null;
+  const nome = $('a_cliente').value.trim();
+  let html = '';
+  if (alvo && alvo.status === 'Bloqueado') {
+    html += `<div class="alert danger">🚫 Cliente <b>BLOQUEADO</b>! Confirma a saída mesmo assim?</div>`;
+  }
+  const saldo = alvo ? saldoCliente(alvo.id, alvo.nome) : saldoCliente(null, nome);
+  if (saldo > 0) {
+    html += `<div class="alert warn">⚠️ Cliente tem <b>${fmtR$(saldo)}</b> em aberto. Pode continuar, mas considere cobrar antes.</div>`;
+  }
+  if (v === '__novo__') {
+    html += `<div class="alert info">➕ Preencha nome e telefone: um novo cliente será cadastrado automaticamente.</div>`;
+  }
+  $('cliAviso').innerHTML = html;
+}
+function preencherDiaria() {
+  const c = carroSel();
+  if (!c) return;
+  valorManual = false;
+  $('a_km').value = c.kmAtual;
+  $('kmHint').textContent = `KM atual do carro: ${fmtNum(c.kmAtual)} km — confirme ou ajuste.`;
+  const r = new Date(); r.setDate(r.getDate() + 1);
+  r.setSeconds(0,0);
+  $('a_retorno').value = new Date(r.getTime() - r.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  calcularValor();
+}
+function calcularValor() {
+  const c = carroSel();
+  if (!c) return;
+  const saida = new Date($('a_saida').value), retorno = new Date($('a_retorno').value);
+  let dias = 1;
+  if (!isNaN(saida) && !isNaN(retorno) && retorno > saida) {
+    dias = Math.max(1, Math.ceil((retorno - saida) / (1000*60*60*24)));
+  }
+  if (!valorManual) $('a_valor').value = (dias * Number(c.valorDiaria)).toFixed(2);
+  syncPagamento();
+}
+function syncPagamento() {
+  const st = $('a_pagstatus').value;
+  const vp = $('a_valorpago');
+  if (st === 'Pendente') { vp.value = '0.00'; vp.disabled = true; }
+  else if (st === 'Pago') { vp.value = $('a_valor').value || '0.00'; vp.disabled = true; }
+  else { vp.disabled = false; }
+}
+
+function confirmarAluguel(ev) {
+  ev.preventDefault();
+  const c = carroSel();
+  if (!c) return;
+  const kmSaida = Number($('a_km').value);
+  if (kmSaida < c.kmAtual) { toast('⚠️ KM de saída não pode ser menor que o KM atual'); return; }
+  const valorTotal = Number($('a_valor').value);
+  const stPag = $('a_pagstatus').value;
+  const valorPago = stPag === 'Pendente' ? 0 : (stPag === 'Pago' ? valorTotal : Number($('a_valorpago').value));
+  if (stPag === 'Parcial' && (valorPago <= 0 || valorPago >= valorTotal)) {
+    toast('⚠️ Pagamento parcial: o valor pago deve ser maior que R$ 0 e menor que o total'); return;
+  }
+  let clienteId = null;
+  const selCli = $('a_cli').value;
+  if (selCli && selCli !== '__novo__') {
+    clienteId = Number(selCli);
+    const cl = dados.clientes.find(x => x.id === clienteId);
+    if (cl && cl.status === 'Bloqueado' && !confirm('🚫 Cliente BLOQUEADO! Confirmar a saída mesmo assim?')) return;
+  } else {
+    const nome = $('a_cliente').value.trim();
+    if (nome) {
+      clienteId = Date.now();
+      dados.clientes.push({ id: clienteId, nome, telefone: $('a_telefone').value.trim(), cpf: '', cnh: '', cnhValidade: '', obs: '', status: 'OK' });
+    }
+  }
+  const checklist = {
+    estepe: $('ck_estepe').checked,
+    macaco: $('ck_macaco').checked,
+    documento: $('ck_doc').checked,
+    limpo: $('ck_limpo').checked
+  };
+  c.aluguelAtivo = {
+    cliente: $('a_cliente').value.trim(),
+    telefone: $('a_telefone').value.trim(),
+    clienteId,
+    dataSaida: new Date($('a_saida').value).toISOString(),
+    previsaoRetorno: new Date($('a_retorno').value).toISOString(),
+    kmSaida,
+    valorTotal,
+    combustivel: $('a_comb').value,
+    checklist,
+    observacoes: $('a_obs').value.trim(),
+    pagamento: { status: stPag, valorPago, forma: $('a_forma').value },
+    caucao: Math.max(0, Number($('a_caucao').value) || 0)
+  };
+  c.kmAtual = kmSaida;
+  salvar();
+  renderDash(); renderFin(); renderAdmin(); renderClientes();
+  posOps(
+    'Saída confirmada!',
+    `${esc(c.marca)} ${esc(c.modelo)} para ${esc(c.aluguelAtivo.cliente)}`,
+    whatsLink(c.aluguelAtivo.telefone, msgSaida(c, c.aluguelAtivo))
+  );
+}
+
+// ===================== RETORNO (DEVOLUÇÃO + ACERTO) =====================
+let acerto = null;
+function abrirRetorno(preId) {
+  const alugados = dados.carros.filter(c => c.aluguelAtivo);
+  if (!alugados.length) { toast('Nenhum carro alugado no momento'); return; }
+
+  const opcoes = alugados.map(c =>
+    `<option value="${c.id}" ${preId === c.id ? 'selected' : ''}>${esc(c.marca)} ${esc(c.modelo)} — ${esc(c.aluguelAtivo.cliente)}</option>`
+  ).join('');
+
+  abrirModal(`
+    <h3>↩ Dar retorno (devolver)</h3>
+    <form onsubmit="confirmarRetorno(event)">
+      <label>Carro *</label>
+      <select id="r_carro" required onchange="infoRetorno()">${opcoes}</select>
+      <div id="r_info" class="hint" style="margin-top:8px"></div>
+      <label>Data/hora real de entrega *</label>
+      <input id="r_data" type="datetime-local" required value="${nowLocalISO()}" onchange="infoRetorno()">
+      <label>KM de chegada *</label>
+      <input id="r_km" type="number" required min="0">
+
+      <label>⛽ Combustível na devolução *</label>
+      <select id="r_comb" required>
+        <option>Reserva</option><option>1/4</option><option selected>1/2</option><option>3/4</option><option>Cheio</option>
+      </select>
+      <label>🧰 Checklist de devolução</label>
+      <div class="checks">
+        <label class="check"><input type="checkbox" id="r_ck_estepe" checked> Estepe</label>
+        <label class="check"><input type="checkbox" id="r_ck_macaco" checked> Macaco</label>
+        <label class="check"><input type="checkbox" id="r_ck_doc" checked> Documento</label>
+        <label class="check"><input type="checkbox" id="r_ck_limpo" checked> Limpo</label>
+      </div>
+      <label>📝 Avarias / observações da devolução</label>
+      <textarea id="r_obs" rows="2" placeholder="Ex: risco novo na lateral, pouco combustível..."></textarea>
+
+      <label>🚗 Status do carro após a devolução *</label>
+      <select id="r_estado" required>
+        <option value="limpeza" selected>🧼 Limpeza / Preparação</option>
+        <option value="disponivel">✅ Disponível</option>
+        <option value="oficina">🔧 Oficina</option>
+      </select>
+
+      <div id="r_acerto"></div>
+
+      <br><br>
+      <button type="submit" class="btn btn-green btn-block">✅ Confirmar devolução</button>
+    </form>
+  `);
+  infoRetorno();
+}
+
+function infoRetorno() {
+  const c = dados.carros.find(x => x.id === Number($('r_carro').value));
+  if (!c || !c.aluguelAtivo) return;
+  const a = c.aluguelAtivo;
+  const entrada = new Date($('r_data').value);
+  const previsto = new Date(a.previsaoRetorno);
+  let atraso = '';
+  if (!isNaN(entrada) && entrada > previsto) {
+    const h = Math.round((entrada - previsto) / (1000*60*60));
+    atraso = h >= 24 ? ` <span style="color:var(--red)">⚠️ atrasado ${Math.floor(h/24)} dia(s)</span>` : ` <span style="color:var(--red)">⚠️ atrasado ${h}h</span>`;
+  }
+  $('r_info').innerHTML = `👤 <b>${esc(a.cliente)}</b> · saiu em ${fmtData(a.dataSaida)} com ${fmtNum(a.kmSaida)} km · previsão: ${fmtData(a.previsaoRetorno)}${atraso}${a.caucao > 0 ? ` · 🔒 caução: ${fmtR$(a.caucao)}` : ''}`;
+  const inp = $('r_km');
+  if (!inp.value) inp.value = c.kmAtual;
+  inp.min = a.kmSaida;
+
+  // acerto financeiro obrigatório
+  const total = Number(a.valorTotal);
+  const jaPago = Number((a.pagamento && a.pagamento.valorPago) || 0);
+  const saldo = Math.max(0, total - jaPago);
+  acerto = { total, jaPago, saldo };
+  $('r_acerto').innerHTML = `
+    <hr class="divider">
+    <h3>💰 Acerto financeiro</h3>
+    <div class="fin-grid">
+      <div class="fin-item"><div class="v">${fmtR$(total)}</div><div class="t">Valor total</div></div>
+      <div class="fin-item"><div class="v" style="color:var(--green)">${fmtR$(jaPago)}</div><div class="t">Já pago</div></div>
+      <div class="fin-item" style="grid-column:1/-1"><div class="v" style="color:${saldo > 0 ? 'var(--red)' : 'var(--muted)'}">${fmtR$(saldo)}</div><div class="t">Saldo restante</div></div>
+    </div>
+    ${saldo > 0 ? `
+      <label>Valor recebido na devolução (R$)</label>
+      <input id="r_recebido" type="number" min="0" step="0.01" value="${saldo.toFixed(2)}" oninput="syncAcerto()">
+      <label>Forma de pagamento</label>
+      <select id="r_forma" onchange="syncAcerto()">
+        <option>Pix</option><option>Dinheiro</option><option>Cartão</option>
+      </select>
+    ` : `
+      <input id="r_recebido" type="hidden" value="0">
+      <div class="alert info" style="margin-top:10px">✅ Já estava pago — nada a receber na devolução.</div>
+      <input id="r_forma" type="hidden" value="">
+    `}
+    <label>Status final *</label>
+    <select id="r_status" onchange="syncAcerto()">
+      <option value="Pago">✅ Pago</option>
+      <option value="Parcial">🟡 Parcial</option>
+      <option value="Pendente">🔴 Pendente</option>
+    </select>
+    <div id="r_acertoAviso"></div>
+  `;
+  syncAcerto();
+}
+function syncAcerto() {
+  if (!acerto) return;
+  const recebido = Math.max(0, Number($('r_recebido') ? $('r_recebido').value : 0) || 0);
+  const totalPago = acerto.jaPago + recebido;
+  const saldo = Math.max(0, acerto.total - totalPago);
+  const sugerido = saldo <= 0 ? 'Pago' : totalPago > 0 ? 'Parcial' : 'Pendente';
+  $('r_status').value = sugerido;
+  $('r_acertoAviso').innerHTML = saldo > 0
+    ? `<div class="alert warn">⚠️ Restam <b>${fmtR$(saldo)}</b> em aberto — o aluguel NÃO será marcado como pago. O valor ficará na aba <b>Finanças → A receber</b>.</div>`
+    : `<div class="alert info">✅ Contas quitadas com este pagamento.</div>`;
+}
+
+function confirmarRetorno(ev) {
+  ev.preventDefault();
+  const c = dados.carros.find(x => x.id === Number($('r_carro').value));
+  if (!c || !c.aluguelAtivo) return;
+  const a = c.aluguelAtivo;
+  const kmChegada = Number($('r_km').value);
+  if (kmChegada < a.kmSaida) { toast('⚠️ KM de chegada não pode ser menor que o KM de saída'); return; }
+  const kmRodado = kmChegada - a.kmSaida;
+
+  const total = Number(a.valorTotal);
+  const jaPago = Number((a.pagamento && a.pagamento.valorPago) || 0);
+  const recebido = Math.max(0, Number($('r_recebido') ? $('r_recebido').value : 0) || 0);
+  const totalPago = jaPago + recebido;
+  const saldo = Math.max(0, total - totalPago);
+  const forma = ($('r_forma') && $('r_forma').value) || (a.pagamento && a.pagamento.forma) || '';
+  const stFinal = $('r_status').value;
+  // nunca marcar "Pago" havendo saldo
+  if (stFinal === 'Pago' && saldo > 0) {
+    toast('⚠️ Não dá para marcar como Pago: ainda há ' + fmtR$(saldo) + ' em aberto');
+    return;
+  }
+
+  const reg = {
+    cliente: a.cliente, telefone: a.telefone, clienteId: a.clienteId || null,
+    dataSaida: a.dataSaida, previsaoRetorno: a.previsaoRetorno,
+    dataEntrega: new Date($('r_data').value).toISOString(),
+    kmSaida: a.kmSaida, kmChegada, kmRodado, valorTotal: total,
+    combustivel: a.combustivel,
+    combustivelChegada: $('r_comb').value,
+    checklistSaida: a.checklist,
+    checklistRetorno: {
+      estepe: $('r_ck_estepe').checked, macaco: $('r_ck_macaco').checked,
+      documento: $('r_ck_doc').checked, limpo: $('r_ck_limpo').checked
+    },
+    obsSaida: a.observacoes || '',
+    obsRetorno: $('r_obs').value.trim(),
+    pagamento: { status: stFinal, valorPago: totalPago, forma: recebido > 0 ? forma : ((a.pagamento && a.pagamento.forma) || '') },
+    saldoPendente: saldo,
+    caucao: Number(a.caucao || 0)
+  };
+  c.historico = c.historico || [];
+  c.historico.push(reg);
+  c.kmAtual = kmChegada;
+  c.estadoCarro = $('r_estado').value || 'disponivel';
+  c.aluguelAtivo = null;
+  salvar();
+  renderDash(); renderFin(); renderAdmin(); renderClientes();
+  posOps(
+    'Devolução confirmada!',
+    `Rodou ${fmtNum(kmRodado)} km · ${saldo > 0 ? 'saldo em aberto: ' + fmtR$(saldo) : 'pagamento quitado'}`,
+    whatsLink(a.telefone, msgRetorno(c, reg))
+  );
+  if (statusManutencao(c) !== 'ok') {
+    setTimeout(() => toast(kmRestantes(c) <= 0 ? '⚠️ Óleo VENCIDO! Marque a troca.' : '⚠️ Faltam só ' + fmtNum(kmRestantes(c)) + ' km para a troca de óleo.'), 3200);
+  }
+}
+
+// ===================== A RECEBER =====================
+function itensAReceber() {
+  const itens = [];
+  dados.carros.forEach(c => {
+    if (c.aluguelAtivo) {
+      const s = saldoAluguel(c.aluguelAtivo);
+      if (s > 0) itens.push({ tipo: 'ativo', carId: c.id, saldo: s, cliente: c.aluguelAtivo.cliente, telefone: c.aluguelAtivo.telefone });
+    }
+    (c.historico || []).forEach((h, i) => {
+      if (Number(h.saldoPendente || 0) > 0) itens.push({ tipo: 'hist', carId: c.id, idx: i, saldo: Number(h.saldoPendente), cliente: h.cliente, telefone: h.telefone });
+    });
+  });
+  return itens;
+}
+function msgCobranca(it) {
+  const linhas = [
+    '💰 *Lembrete de pagamento — LocaFácil*',
+    '',
+    '👤 Olá, ' + it.cliente + '!',
+    '',
+    (it.carro ? '🚗 Referência: aluguel do carro ' + it.carro.marca + ' ' + it.carro.modelo + ' (' + it.carro.placa + ').' : ''),
+    'Valor em aberto: *' + fmtR$(it.saldo) + '*',
+    '',
+    'Quando puder, por favor regularize. Pix, dinheiro ou cartão. 🙏',
+    '',
+    'Obrigado!'
+  ];
+  return linhas.join('\n');
+}
+function abrirPagamento(key) {
+  const [tipo, carId, idx] = key.split('|');
+  const c = dados.carros.find(x => x.id === Number(carId));
+  if (!c) return;
+  const item = tipo === 'ativo'
+    ? { saldo: saldoAluguel(c.aluguelAtivo), cliente: c.aluguelAtivo.cliente }
+    : { saldo: Number(c.historico[Number(idx)].saldoPendente), cliente: c.historico[Number(idx)].cliente };
+  if (!item || item.saldo <= 0) { toast('Nada em aberto'); return; }
+  abrirModal(`
+    <h3>💵 Registrar pagamento</h3>
+    <p style="font-size:.9rem">👤 <b>${esc(item.cliente)}</b> · 🚗 ${esc(c.marca)} ${esc(c.modelo)} (${c.placa})</p>
+    <p style="margin-top:6px">Em aberto: <b style="color:var(--red)">${fmtR$(item.saldo)}</b></p>
+    <form onsubmit="registrarPagamento(event, '${key}')">
+      <label>Valor recebido (R$) *</label>
+      <input id="p_valor" type="number" required min="0.01" step="0.01" value="${item.saldo.toFixed(2)}">
+      <label>Forma de pagamento</label>
+      <select id="p_forma">
+        <option>Pix</option><option>Dinheiro</option><option>Cartão</option>
+      </select>
+      <br><br>
+      <button type="submit" class="btn btn-green btn-block">✅ Confirmar pagamento</button>
+    </form>
+  `);
+}
+function registrarPagamento(ev, key) {
+  ev.preventDefault();
+  const [tipo, carId, idx] = key.split('|');
+  const c = dados.carros.find(x => x.id === Number(carId));
+  if (!c) return;
+  const v = Number($('p_valor').value);
+  if (!(v > 0)) { toast('⚠️ Informe um valor válido'); return; }
+  const forma = $('p_forma').value;
+  let quitou = false;
+  if (tipo === 'ativo') {
+    const a = c.aluguelAtivo;
+    if (!a) return;
+    a.pagamento = a.pagamento || { valorPago: 0, forma: '' };
+    a.pagamento.valorPago = Number(a.pagamento.valorPago || 0) + v;
+    a.pagamento.forma = forma;
+    a.pagamento.status = a.pagamento.valorPago >= Number(a.valorTotal) ? 'Pago' : 'Parcial';
+    quitou = saldoAluguel(a) <= 0;
+  } else {
+    const h = c.historico[Number(idx)];
+    if (!h) return;
+    h.pagamento = h.pagamento || { valorPago: 0, forma: '' };
+    h.pagamento.valorPago = Number(h.pagamento.valorPago || 0) + v;
+    h.pagamento.forma = forma;
+    h.saldoPendente = Math.max(0, Number(h.saldoPendente) - v);
+    h.ultimoPagamento = { valor: v, forma, data: new Date().toISOString() };
+    h.pagamento.status = h.saldoPendente <= 0 ? 'Pago' : 'Parcial';
+    quitou = h.saldoPendente <= 0;
+  }
+  salvar();
+  fecharModal();
+  renderFin(); renderDash(); renderAdmin(); renderClientes();
+  toast(quitou ? '✅ Pagamento quitado!' : '💵 Pagamento registrado');
+}
+
+// ===================== CARROS (tela) =====================
+let filtroCarros = 'todos';
+function setFiltroCar(f) {
+  filtroCarros = f;
+  document.querySelectorAll('#filtrosCarros .fbtn').forEach(b =>
+    b.classList.toggle('active', b.dataset.f === f));
+  renderAdmin();
+}
+function ehAlerta(c) {
+  const st = corStatus(c);
+  const d = diasParaDoc(c);
+  return ['atrasado', 'manutencao', 'atencao'].includes(st) || (d !== null && d <= 30);
+}
+function atendeFiltro(c, f) {
+  if (f === 'disp') return !c.aluguelAtivo && c.estadoCarro === 'disponivel';
+  if (f === 'alug') return !!c.aluguelAtivo;
+  if (f === 'oficina') return !c.aluguelAtivo && ['limpeza', 'oficina'].includes(c.estadoCarro);
+  if (f === 'alerta') return ehAlerta(c);
+  return true;
+}
+
+function renderAdmin() {
+  const el = $('listaAdmin');
+  const carros = dados.carros;
+
+  // contadores dos filtros
+  const alugados = carros.filter(c => c.aluguelAtivo).length;
+  $('fcTodos').textContent = carros.length;
+  $('fcDisp').textContent = carros.filter(c => !c.aluguelAtivo && c.estadoCarro === 'disponivel').length;
+  $('fcAlug').textContent = alugados;
+  $('fcOficina').textContent = carros.filter(c => !c.aluguelAtivo && ['limpeza','oficina'].includes(c.estadoCarro)).length;
+  $('fcAlerta').textContent = carros.filter(ehAlerta).length;
+
+  if (!carros.length) {
+    el.innerHTML = `<div class="empty"><span class="icon">🚗</span>Nenhum carro cadastrado.</div>`;
+    return;
+  }
+
+  const busca = ($('buscaCarros').value || '').toLowerCase().trim();
+  let lista = carros.filter(c =>
+    atendeFiltro(c, filtroCarros) &&
+    (!busca || (c.marca + ' ' + c.modelo + ' ' + c.placa).toLowerCase().includes(busca))
+  );
+  const ordem = { atrasado: 0, manutencao: 1, atencao: 2, limpeza: 3, alugado: 4, disponivel: 5 };
+  lista.sort((a,b) => ordem[corStatus(a)] - ordem[corStatus(b)]);
+
+  if (!lista.length) {
+    el.innerHTML = `<div class="empty"><span class="icon">🚗</span>Nenhum carro neste filtro.</div>`;
+    return;
+  }
+
+  el.innerHTML = lista.map(c => {
+    const st = corStatus(c);
+    const [cor, rot] = ROTULOS_ST[st] || ['gray', st];
+    const rf = resumoCarro(c);
+    const lucroCor = rf.lucro > 0 ? 'var(--green)' : rf.lucro < 0 ? 'var(--red)' : 'var(--muted)';
+    return `<div class="car-card st-${st}" onclick="abrirDetalhe(${c.id})">
+      <div class="cc-row">
+        <div class="car-info">
+          <div class="name">${esc(c.marca)} ${esc(c.modelo)} <span style="color:var(--muted);font-weight:400">(${c.ano})</span></div>
+          <div class="plate">${c.placa} · ${esc(c.cor)} · KM: ${fmtNum(c.kmAtual)} · ${fmtR$(c.valorDiaria)}/dia</div>
+          ${linhaDoc(c)}
+        </div>
+        <div class="badge-stack">${corStatus(c) === 'atrasado' ? `<span class="badge red">⏰ ATRASADO</span>` : `<span class="badge ${cor}">${rot}</span>`}${badgeDoc(c)}</div>
+      </div>
+      <div class="fin-line">💰 Receita: <b style="color:var(--green)">${fmtR$(rf.receita)}</b> · Desp: <b style="color:var(--red)">${fmtR$(rf.despesas)}</b> · Lucro: <b style="color:${lucroCor}">${fmtR$(rf.lucro)}</b>${rf.aberto > 0 ? ` · <b style="color:var(--red)">Aberto: ${fmtR$(rf.aberto)}</b>` : ''}</div>
+    </div>`;
+  }).join('');
+}
+
+// Formulário de carro (modal)
+function abrirFormCarro(id) {
+  const c = id ? dados.carros.find(x => x.id === id) : null;
+  abrirModal(`
+    <h3>${c ? '✏️ Editar: ' + esc(c.marca) + ' ' + esc(c.modelo) : '➕ Cadastrar carro'}</h3>
+    <form id="formCarro" onsubmit="salvarCarro(event)">
+      <input type="hidden" id="c_id" value="${c ? c.id : ''}">
+      <div class="row">
+        <div><label>Marca *</label><input id="c_marca" required value="${c ? esc(c.marca) : ''}" placeholder="Ex: Fiat"></div>
+        <div><label>Modelo *</label><input id="c_modelo" required value="${c ? esc(c.modelo) : ''}" placeholder="Ex: Argo"></div>
+      </div>
+      <div class="row">
+        <div><label>Placa *</label><input id="c_placa" required style="text-transform:uppercase" value="${c ? c.placa : ''}" placeholder="ABC1D23"></div>
+        <div><label>Cor *</label><input id="c_cor" required value="${c ? esc(c.cor) : ''}" placeholder="Ex: Branco"></div>
+      </div>
+      <div class="row">
+        <div><label>Ano *</label><input id="c_ano" type="number" required min="1950" max="2100" value="${c ? c.ano : ''}" placeholder="2022"></div>
+        <div><label>KM atual *</label><input id="c_km" type="number" required min="0" value="${c ? c.kmAtual : ''}" placeholder="45000"></div>
+      </div>
+      <label>Intervalo de troca de óleo (km) *</label>
+      <input id="c_intervalo" type="number" required min="1000" step="1000" value="${c ? c.intervalo : 10000}">
+      <label>KM da última troca de óleo *</label>
+      <input id="c_ultimatroca" type="number" required min="0" value="${c ? c.kmUltimaTroca : ''}" placeholder="40000">
+      <label>Valor da diária (R$) *</label>
+      <input id="c_diaria" type="number" required min="0" step="0.01" value="${c ? c.valorDiaria : ''}" placeholder="150.00">
+      <label>💵 Valor de compra / investimento (R$)</label>
+      <input id="c_compra" type="number" min="0" step="0.01" value="${c && c.valorCompra != null ? c.valorCompra : ''}" placeholder="Opcional">
+      <label>📄 Vencimento IPVA / Licenciamento</label>
+      <input id="c_doc" type="date" value="${c && c.vencimentoDoc ? c.vencimentoDoc : ''}">
+      <br><br>
+      <button type="submit" class="btn btn-primary btn-block">💾 Salvar carro</button>
+    </form>
+  `);
+}
+
+function salvarCarro(ev) {
+  ev.preventDefault();
+  const id = $('c_id').value;
+  const placa = $('c_placa').value.trim().toUpperCase();
+  if (dados.carros.some(c => c.placa === placa && String(c.id) !== String(id))) {
+    toast('⚠️ Já existe um carro com essa placa'); return;
+  }
+  const campos = {
+    marca: $('c_marca').value.trim(),
+    modelo: $('c_modelo').value.trim(),
+    placa,
+    cor: $('c_cor').value.trim(),
+    ano: Number($('c_ano').value),
+    kmAtual: Number($('c_km').value),
+    intervalo: Number($('c_intervalo').value),
+    kmUltimaTroca: Number($('c_ultimatroca').value),
+    valorDiaria: Number($('c_diaria').value),
+    valorCompra: $('c_compra').value !== '' ? Number($('c_compra').value) : null,
+    vencimentoDoc: $('c_doc').value || null
+  };
+  if (campos.kmUltimaTroca > campos.kmAtual) {
+    toast('⚠️ KM da última troca não pode ser maior que o KM atual'); return;
+  }
+  if (id) {
+    const c = dados.carros.find(x => x.id === Number(id));
+    Object.assign(c, campos);
+    toast('✅ Carro atualizado!');
+  } else {
+    dados.carros.push({ id: Date.now(), ...campos, aluguelAtivo: null, estadoCarro: 'disponivel', historico: [], historicoTrocas: [], despesas: [], multas: [] });
+    toast('✅ Carro cadastrado!');
+  }
+  salvar();
+  fecharModal();
+  renderAdmin(); renderDash(); renderFin();
+}
+
+function excluirCarro(id) {
+  const c = dados.carros.find(x => x.id === id);
+  if (!c) return;
+  if (c.aluguelAtivo) { toast('⚠️ Não dá para excluir um carro alugado'); return; }
+  if (!confirm(`Excluir ${c.marca} ${c.modelo} (${c.placa}) e todo o histórico?`)) return;
+  dados.carros = dados.carros.filter(x => x.id !== id);
+  salvar();
+  fecharModal();
+  renderDash(); renderAdmin(); renderFin(); renderReceber();
+  toast('🗑️ Carro excluído');
+}
+
+// ===================== CLIENTES (tela) =====================
+function renderClientes() {
+  const el = $('listaClientes');
+  const busca = ($('buscaCli') ? ($('buscaCli').value || '') : '').toLowerCase().trim();
+  let lista = dados.clientes.filter(cl =>
+    !busca || (cl.nome + ' ' + cl.telefone + ' ' + (cl.cpf || '')).toLowerCase().includes(busca)
+  );
+  lista = lista.slice().sort((a,b) => a.nome.localeCompare(b.nome));
+  if (!lista.length) {
+    el.innerHTML = `<div class="empty"><span class="icon">👥</span>${dados.clientes.length ? 'Nenhum cliente encontrado.' : 'Nenhum cliente cadastrado ainda.'}</div>`;
+    return;
+  }
+  el.innerHTML = lista.map(cl => {
+    const aberto = saldoCliente(cl.id, cl.nome);
+    return `<div class="car-card st-${cl.status === 'Bloqueado' ? 'bloqueado' : cl.status === 'Atencao' ? 'atencao' : 'ok'}" onclick="abrirFichaCliente(${cl.id})">
+      <div class="cc-row">
+        <div class="car-info">
+          <div class="name">👤 ${esc(cl.nome)}</div>
+          <div class="plate">${esc(cl.telefone)}${cl.cpf ? ' · CPF: ' + esc(cl.cpf) : ''}</div>
+          ${aberto > 0 ? `<div class="sub" style="color:var(--red);font-weight:700">💰 Em aberto: ${fmtR$(aberto)}</div>` : '<div class="sub" style="color:var(--muted)">✅ Sem pendências</div>'}
+        </div>
+        <div class="badge-stack">${badgeStatusCli(cl)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function abrirFichaCliente(id) {
+  const cl = dados.clientes.find(x => x.id === id);
+  if (!cl) return;
+  const aberto = saldoCliente(cl.id, cl.nome);
+
+  const locs = [];
+  dados.carros.forEach(c => {
+    if (c.aluguelAtivo && ((c.aluguelAtivo.clienteId === id) || (!c.aluguelAtivo.clienteId && c.aluguelAtivo.cliente === cl.nome))) {
+      locs.push({ car: c, h: { ...c.aluguelAtivo, emAberto: true, dataEntrega: null, saldoPendente: saldoAluguel(c.aluguelAtivo) } });
+    }
+    (c.historico || []).forEach(h => {
+      if ((h.clienteId === id) || (!h.clienteId && h.cliente === cl.nome)) locs.push({ car: c, h });
+    });
+  });
+  locs.sort((a,b) => new Date(b.h.dataSaida) - new Date(a.h.dataSaida));
+  const locsHtml = locs.length
+    ? locs.map(({car, h}) => `
+        <div class="hist-item">
+          <b>${esc(car.marca)} ${esc(car.modelo)} (${car.placa}) ${h.emAberto ? '<span class="badge blue">Em aberto agora</span>' : ''}</b>
+          <span class="muted">Saída: ${fmtDataCurta(h.dataSaida)}${h.dataEntrega ? ' → Devolvido: ' + fmtDataCurta(h.dataEntrega) : ''}</span><br>
+          <span class="muted">Valor: ${fmtR$(h.valorTotal)}${h.saldoPendente > 0 ? ` · <b style="color:var(--red)">saldo ${fmtR$(h.saldoPendente)}</b>` : ' · quitado'}</span>
+        </div>`).join('')
+    : '<div class="empty" style="padding:16px">Nenhuma locação registrada.</div>';
+
+  let cnhHtml = '';
+  if (cl.cnhValidade) {
+    const hoje = new Date(); hoje.setHours(0,0,0,0);
+    const v = new Date(cl.cnhValidade + 'T00:00:00');
+    const dias = Math.round((v - hoje) / 86400000);
+    if (dias < 0) cnhHtml = `<div class="alert danger">🪪 CNH VENCIDA em ${fmtDataCurta(cl.cnhValidade)}</div>`;
+    else if (dias <= 30) cnhHtml = `<div class="alert warn">🪪 CNH vence em ${dias} dia(s) — ${fmtDataCurta(cl.cnhValidade)}</div>`;
+    else cnhHtml = `<p style="font-size:.85rem;color:var(--muted);margin-top:6px">🪪 CNH validade: ${fmtDataCurta(cl.cnhValidade)}</p>`;
+  }
+
+  abrirModal(`
+    <h3>👤 ${esc(cl.nome)} ${badgeStatusCli(cl)}</h3>
+    <p style="font-size:.9rem;color:var(--muted)">📱 ${esc(cl.telefone)}${cl.cpf ? ' · CPF: ' + esc(cl.cpf) : ''}${cl.cnh ? ' · CNH: ' + esc(cl.cnh) : ''}</p>
+    ${cnhHtml}
+    ${cl.obs ? `<p style="font-size:.88rem;margin-top:6px">📝 ${esc(cl.obs)}</p>` : ''}
+    <div class="alert ${aberto > 0 ? 'danger' : 'info'}" style="margin-top:10px">
+      💰 Total em aberto: <b>${fmtR$(aberto)}</b>
+    </div>
+    <div class="btn-pair">
+      <a class="btn btn-outline btn-sm" href="${whatsLink(cl.telefone, 'Olá ' + cl.nome.split(' ')[0] + '! ' + (aberto > 0 ? 'Passando para lembrar do valor em aberto de ' + fmtR$(aberto) + '. ' : ''))}" target="_blank" rel="noopener">📱 WhatsApp</a>
+      <button class="btn btn-outline btn-sm" onclick="fecharModal();editarCliente(${cl.id})">✏️ Editar</button>
+    </div>
+    <button class="btn btn-red btn-block btn-sm" style="margin-top:8px" onclick="excluirCliente(${cl.id})">🗑️ Excluir cliente</button>
+    <hr class="divider">
+    <h3>📋 Histórico de locações (${locs.length})</h3>
+    ${locsHtml}
+  `);
+}
+
+function salvarCliente(ev) {
+  ev.preventDefault();
+  const id = $('cl_id').value;
+  const campos = {
+    nome: $('cl_nome').value.trim(),
+    telefone: $('cl_telefone').value.trim(),
+    cpf: $('cl_cpf').value.trim(),
+    cnh: $('cl_cnh').value.trim(),
+    cnhValidade: $('cl_cnhval').value || '',
+    status: $('cl_status').value,
+    obs: $('cl_obs').value.trim()
+  };
+  if (!campos.nome) { toast('⚠️ Informe o nome'); return; }
+  if (id) {
+    const cl = dados.clientes.find(x => x.id === Number(id));
+    Object.assign(cl, campos);
+    toast('✅ Cliente atualizado!');
+  } else {
+    dados.clientes.push({ id: Date.now(), ...campos });
+    toast('✅ Cliente cadastrado!');
+  }
+  salvar();
+  cancelarEdicaoCliente();
+  renderClientes();
+}
+
+function editarCliente(id) {
+  const cl = dados.clientes.find(x => x.id === id);
+  if (!cl) return;
+  irPara('clientes');
+  $('formCliTitulo').textContent = '✏️ Editar: ' + cl.nome;
+  $('btnCancelarCli').style.display = 'block';
+  $('cl_id').value = cl.id;
+  $('cl_nome').value = cl.nome;
+  $('cl_telefone').value = cl.telefone;
+  $('cl_cpf').value = cl.cpf || '';
+  $('cl_cnh').value = cl.cnh || '';
+  $('cl_cnhval').value = cl.cnhValidade || '';
+  $('cl_status').value = cl.status || 'OK';
+  $('cl_obs').value = cl.obs || '';
+  window.scrollTo(0, 0);
+}
+
+function cancelarEdicaoCliente() {
+  $('formCliente').reset();
+  $('cl_id').value = '';
+  $('formCliTitulo').textContent = '➕ Adicionar cliente';
+  $('btnCancelarCli').style.display = 'none';
+}
+
+function excluirCliente(id) {
+  const cl = dados.clientes.find(x => x.id === id);
+  if (!cl) return;
+  const aberto = saldoCliente(cl.id, cl.nome);
+  const alugado = dados.carros.some(c => c.aluguelAtivo && (c.aluguelAtivo.clienteId === id || (!c.aluguelAtivo.clienteId && c.aluguelAtivo.cliente === cl.nome)));
+  if (alugado) { toast('⚠️ Este cliente tem carro alugado no momento'); return; }
+  if (aberto > 0 && !confirm(`O cliente ainda tem ${fmtR$(aberto)} em aberto. Excluir mesmo assim?`)) return;
+  if (!confirm(`Excluir o cliente ${cl.nome}?`)) return;
+  dados.clientes = dados.clientes.filter(x => x.id !== id);
+  salvar();
+  fecharModal();
+  renderClientes();
+  toast('🗑️ Cliente excluído');
+}
+
+// ===================== BACKUP =====================
+function fazerBackup() {
+  const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'backup-lofacil-' + new Date().toISOString().slice(0,10) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast('💾 Backup exportado!');
+}
+
+function restaurarBackup(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const d = JSON.parse(reader.result);
+      if (!d || !Array.isArray(d.carros)) throw new Error('formato inválido');
+      if (!confirm(`Restaurar o backup com ${d.carros.length} carro(s)?\nIsso substitui TODOS os dados atuais.`)) return;
+      dados = migrar(d);
+      salvar();
+      renderDash(); renderFin(); renderAdmin(); renderClientes();
+      toast('✅ Backup restaurado!');
+    } catch(e) {
+      toast('⚠️ Arquivo de backup inválido');
+    }
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+}
+
+// ===================== INICIALIZAÇÃO =====================
+renderDash();
+</script>
+</body>
+</html>
